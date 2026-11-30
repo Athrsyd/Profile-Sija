@@ -1,3 +1,5 @@
+// BAGIAN BANG ALIP START
+
 import type { Achievement } from "@/types/sija";
 
 export const achievements: Achievement[] = [];
@@ -33,3 +35,21 @@ export const demoAchievements: Achievement[] = [
     ],
   },
 ];
+
+    // BAGIAN BANG ALIP END
+
+    // BAGIAN ALIP 11 START
+
+    // BAGIAN ALIP 11 END
+
+
+
+    // BAGIAN IDHAM START
+
+    // BAGIAN IDHAM END
+
+
+
+    // BAGIANDAPA START
+    
+    // BAGIANDAPA END

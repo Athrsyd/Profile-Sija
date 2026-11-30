@@ -1,3 +1,5 @@
+// BAGIAN BANG ALIP START
+
 export type Achievement = {
   id: string;
   image: { src: string; alt: string } | null;
@@ -16,3 +18,22 @@ export type Achievement = {
       members?: { name: string; studentClass?: string }[];
     }
 );
+
+
+    // BAGIAN BANG ALIP END
+
+    // BAGIAN ALIP 11 START
+
+    // BAGIAN ALIP 11 END
+
+
+
+    // BAGIAN IDHAM START
+
+    // BAGIAN IDHAM END
+
+
+
+    // BAGIANDAPA START
+    
+    // BAGIANDAPA END
