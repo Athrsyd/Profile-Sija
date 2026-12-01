@@ -58,84 +58,84 @@ export const graduatePaths: GraduatePath[] = [
           id: 1,
           name: "Network Engineer",
           searchText: googleSearchUrl(
-            "Apa itu Profesi Network Engineer dan apakah masih relevan di 4 tahun yang akan datang"
+            "Apa itu Profesi Network Engineer dan apakah masih relevan di 4 tahun yang akan datang?"
           ),
         },
         {
           id: 2,
           name: "System Administrator",
           searchText: googleSearchUrl(
-            "Apa itu Profesi System Administrator dan apakah masih relevan di 4 tahun yang akan datang"
+            "Apa itu Profesi System Administrator dan apakah masih relevan di 4 tahun yang akan datang?"
           ),
         },
         {
           id: 3,
           name: "Cloud Architect",
           searchText: googleSearchUrl(
-            "Apa itu Profesi Cloud Architect dan apakah masih relevan di 4 tahun yang akan datang"
+            "Apa itu Profesi Cloud Architect dan apakah masih relevan di 4 tahun yang akan datang?"
           ),
         },
         {
           id: 4,
           name: "Cybersecurity Analyst",
           searchText: googleSearchUrl(
-            "Apa itu Profesi Cybersecurity Analyst dan apakah masih relevan di 4 tahun yang akan datang"
+            "Apa itu Profesi Cybersecurity Analyst dan apakah masih relevan di 4 tahun yang akan datang?"
           ),
         },
         {
           id: 5,
           name: "Web & Backend Developer",
           searchText: googleSearchUrl(
-            "Apa itu Profesi Web & Backend Developer dan apakah masih relevan di 4 tahun yang akan datang"
+            "Apa itu Profesi Web & Backend Developer dan apakah masih relevan di 4 tahun yang akan datang?"
           ),
         },
         {
           id: 6,
           name: "Frontend Developer",
           searchText: googleSearchUrl(
-            "Apa itu Profesi Frontend Developer dan apakah masih relevan di 4 tahun yang akan datang"
+            "Apa itu Profesi Frontend Developer dan apakah masih relevan di 4 tahun yang akan datang?"
           ),
         },
         {
           id: 7,
           name: "DevOps Engineer",
           searchText: googleSearchUrl(
-            "Apa itu Profesi DevOps Engineer dan apakah masih relevan di 4 tahun yang akan datang"
+            "Apa itu Profesi DevOps Engineer dan apakah masih relevan di 4 tahun yang akan datang?"
           ),
         },
         {
           id: 8,
           name: "Database Administrator",
           searchText: googleSearchUrl(
-            "Apa itu Profesi Database Administrator dan apakah masih relevan di 4 tahun yang akan datang"
+            "Apa itu Profesi Database Administrator dan apakah masih relevan di 4 tahun yang akan datang?"
           ),
         },
         {
           id: 9,
           name: "IoT & Embedded Engineer",
           searchText: googleSearchUrl(
-            "Apa itu Profesi IoT & Embedded Engineer dan apakah masih relevan di 4 tahun yang akan datang"
+            "Apa itu Profesi IoT & Embedded Engineer dan apakah masih relevan di 4 tahun yang akan datang?"
           ),
         },
         {
           id: 10,
           name: "Mobile App Developer",
           searchText: googleSearchUrl(
-            "Apa itu Profesi Mobile App Developer dan apakah masih relevan di 4 tahun yang akan datang"
+            "Apa itu Profesi Mobile App Developer dan apakah masih relevan di 4 tahun yang akan datang?"
           ),
         },
         {
           id: 11,
           name: "IT Support & Helpdesk",
           searchText: googleSearchUrl(
-            "Apa itu Profesi IT Support & Helpdesk dan apakah masih relevan di 4 tahun yang akan datang"
+            "Apa itu Profesi IT Support & Helpdesk dan apakah masih relevan di 4 tahun yang akan datang?"
           ),
         },
         {
           id: 12,
           name: "IT Project Specialist",
           searchText: googleSearchUrl(
-            "Apa itu Profesi IT Project Specialist dan apakah masih relevan di 4 tahun yang akan datang"
+            "Apa itu Profesi IT Project Specialist dan apakah masih relevan di 4 tahun yang akan datang?"
           ),
         },
       ],
@@ -154,56 +154,77 @@ export const graduatePaths: GraduatePath[] = [
           id: 1,
           name: "S1 Teknik Informatika",
           searchText: googleSearchUrl(
-            "Apa itu Jurusan S1 Teknik Informatika dan apakah masih relevan dengan lulusan Sistem Informasi Jaringan dan Aplikasi"
+            "Apa itu Jurusan S1 Teknik Informatika dan apakah masih relevan dengan lulusan Sistem Informasi Jaringan dan Aplikasi?"
           ),
         },
         {
           id: 2,
           name: "S1 Sistem Informasi",
           searchText: googleSearchUrl(
-            "Apa itu Jurusan S1 Sistem Informasi dan apakah masih relevan dengan lulusan Sistem Informasi Jaringan dan Aplikasi"
+            "Apa itu Jurusan S1 Sistem Informasi dan apakah masih relevan dengan lulusan Sistem Informasi Jaringan dan Aplikasi?"
           ),
         },
         {
           id: 3,
           name: "S1 Ilmu Komputer",
           searchText: googleSearchUrl(
-            "Apa itu Jurusan S1 Ilmu Komputer dan apakah masih relevan dengan lulusan Sistem Informasi Jaringan dan Aplikasi"
+            "Apa itu Jurusan S1 Ilmu Komputer dan apakah masih relevan dengan lulusan Sistem Informasi Jaringan dan Aplikasi?"
           ),
         },
         {
           id: 4,
           name: "S1 Teknologi Informasi",
           searchText: googleSearchUrl(
-            "Apa itu Jurusan S1 Teknologi Informasi dan apakah masih relevan dengan lulusan Sistem Informasi Jaringan dan Aplikasi"
+            "Apa itu Jurusan S1 Teknologi Informasi dan apakah masih relevan dengan lulusan Sistem Informasi Jaringan dan Aplikasi?"
           ),
         },
         {
           id: 5,
           name: "S1 Rekayasa Perangkat Lunak",
           searchText: googleSearchUrl(
-            "Apa itu Jurusan S1 Rekayasa Perangkat Lunak dan apakah masih relevan dengan lulusan Sistem Informasi Jaringan dan Aplikasi"
+            "Apa itu Jurusan S1 Rekayasa Perangkat Lunak dan apakah masih relevan dengan lulusan Sistem Informasi Jaringan dan Aplikasi?"
           ),
         },
         {
           id: 6,
-          name: "D4 Rekayasa Keamanan Siber",
+          name: "S1 Keamanan Siber & Jaringan",
           searchText: googleSearchUrl(
-            "Apa itu Jurusan D4 Rekayasa Keamanan Siber dan apakah masih relevan dengan lulusan Sistem Informasi Jaringan dan Aplikasi"
+            "Apa itu Jurusan S1 Keamanan Siber dan Jaringan dan apakah masih relevan dengan lulusan Sistem Informasi Jaringan dan Aplikasi?"
           ),
         },
         {
           id: 7,
-          name: "D4 Teknik Komputer",
+          name: "D4 Rekayasa Keamanan Siber",
           searchText: googleSearchUrl(
-            "Apa itu Jurusan D4 Teknik Komputer dan apakah masih relevan dengan lulusan Sistem Informasi Jaringan dan Aplikasi"
+            "Apa itu Jurusan D4 Rekayasa Keamanan Siber dan apakah masih relevan dengan lulusan Sistem Informasi Jaringan dan Aplikasi?"
           ),
         },
         {
           id: 8,
+          name: "D4 Teknik Komputer",
+          searchText: googleSearchUrl(
+            "Apa itu Jurusan D4 Teknik Komputer dan apakah masih relevan dengan lulusan Sistem Informasi Jaringan dan Aplikasi?"
+          ),
+        },
+        {
+          id: 9,
+          name: "D4 Teknologi Rekayasa Komputer",
+          searchText: googleSearchUrl(
+            "Apa itu Jurusan D4 Teknologi Rekayasa Komputer dan apakah masih relevan dengan lulusan Sistem Informasi Jaringan dan Aplikasi?"
+          ),
+        },
+        {
+          id: 10,
           name: "D3 Manajemen Informatika",
           searchText: googleSearchUrl(
-            "Apa itu Jurusan D3 Manajemen Informatika dan apakah masih relevan dengan lulusan Sistem Informasi Jaringan dan Aplikasi"
+            "Apa itu Jurusan D3 Manajemen Informatika dan apakah masih relevan dengan lulusan Sistem Informasi Jaringan dan Aplikasi?"
+          ),
+        },
+        {
+          id: 11,
+          name: "D3 Sistem Informasi",
+          searchText: googleSearchUrl(
+            "Apa itu Jurusan D3 Sistem Informasi dan apakah masih relevan dengan lulusan Sistem Informasi Jaringan dan Aplikasi?"
           ),
         },
       ],
@@ -213,7 +234,7 @@ export const graduatePaths: GraduatePath[] = [
     id: "wirausaha",
     name: "Wirausaha",
     data: {
-      title: "Model Wirausaha Techpreneur",
+      title: "Peluang Wirausaha Digital",
       readyFor: "SIAP BERWIRAUSAHA",
       iconReadyFor: "rocket",
       description:"Dengan keterampilan teknis dan proyek nyata selama 4 tahun, lulusan mampu membangun usaha digital mandiri di bidang berikut:",
@@ -222,42 +243,70 @@ export const graduatePaths: GraduatePath[] = [
           id: 1,
           name: "IT Consultant & Managed Service",
           searchText: googleSearchUrl(
-            "Apa itu bisnis IT Consultant & Managed Service dan bagaimana lulusan SIJA SMK bisa sukses di bidang ini"
+            "Apa itu bisnis IT Consultant & Managed Service dan bagaimana lulusan SIJA SMK bisa sukses di bidang ini?"
           ),
         },
         {
           id: 2,
           name: "Web & App Development Agency",
           searchText: googleSearchUrl(
-            "Apa itu bisnis Web & App Development Agency dan bagaimana lulusan SIJA SMK bisa sukses di bidang ini"
+            "Apa itu bisnis Web & App Development Agency dan bagaimana lulusan SIJA SMK bisa sukses di bidang ini?"
           ),
         },
         {
           id: 3,
           name: "Network & Mikrotik Integrator",
           searchText: googleSearchUrl(
-            "Apa itu bisnis Network & Mikrotik Integrator dan bagaimana lulusan SIJA SMK bisa sukses di bidang ini"
+            "Apa itu bisnis Network & Mikrotik Integrator dan bagaimana lulusan SIJA SMK bisa sukses di bidang ini?"
           ),
         },
         {
           id: 4,
           name: "IoT & Smart System Maker",
           searchText: googleSearchUrl(
-            "Apa itu bisnis IoT & Smart System Maker dan bagaimana lulusan SIJA SMK bisa sukses di bidang ini"
+            "Apa itu bisnis IoT & Smart System Maker dan bagaimana lulusan SIJA SMK bisa sukses di bidang ini?"
           ),
         },
         {
           id: 5,
           name: "SaaS & Digital Product Founder",
           searchText: googleSearchUrl(
-            "Apa itu bisnis SaaS & Digital Product Founder dan bagaimana lulusan SIJA SMK bisa sukses di bidang ini"
+            "Apa itu bisnis SaaS & Digital Product Founder dan bagaimana lulusan SIJA SMK bisa sukses di bidang ini?"
           ),
         },
         {
           id: 6,
           name: "IT Training & Tech Mentor",
           searchText: googleSearchUrl(
-            "Apa itu bisnis IT Training & Tech Mentor dan bagaimana lulusan SIJA SMK bisa sukses di bidang ini"
+            "Apa itu bisnis IT Training & Tech Mentor dan bagaimana lulusan SIJA SMK bisa sukses di bidang ini?"
+          ),
+        },
+        {
+          id: 7,
+          name: "Cloud Hosting & Server Provider",
+          searchText: googleSearchUrl(
+            "Apa itu bisnis Cloud Hosting & Server Provider dan bagaimana lulusan SIJA SMK bisa sukses di bidang ini?"
+          ),
+        },
+        {
+          id: 8,
+          name: "Cybersecurity Audit & Solution",
+          searchText: googleSearchUrl(
+            "Apa itu bisnis Cybersecurity Audit & Solution dan bagaimana lulusan SIJA SMK bisa sukses di bidang ini?"
+          ),
+        },
+        {
+          id: 9,
+          name: "Software House & Custom ERP",
+          searchText: googleSearchUrl(
+            "Apa itu bisnis Software House & Custom ERP dan bagaimana lulusan SIJA SMK bisa sukses di bidang ini?"
+          ),
+        },
+        {
+          id: 10,
+          name: "Jasa Instalasi Jaringan & CCTV",
+          searchText: googleSearchUrl(
+            "Apa itu bisnis Jasa Instalasi Jaringan & CCTV dan bagaimana lulusan SIJA SMK bisa sukses di bidang ini?"
           ),
         },
       ],
