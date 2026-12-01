@@ -24,6 +24,23 @@ export type Achievement = {
 
     // BAGIAN ALIP 11 START
 
+    export type GraduatePath = 
+      {
+        id: string;
+        name: string;
+        data:{
+          title:string,
+          readyFor:string,
+          iconReadyFor:string,
+          description:string,
+          data:{
+            id:number;
+            name:string;
+            seacrhText:string;
+          },
+        }
+      }
+    
     // BAGIAN ALIP 11 END
 
 
