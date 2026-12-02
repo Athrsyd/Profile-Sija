@@ -7,8 +7,11 @@ import GraduateSection from "@/components/sija/GraduateSection";
 import AchievementsSection from "@/components/sija/AchievementsSection";
 import PartnersSection from "@/components/sija/PartnersSection";
 import PracticeGallery from "@/components/sija/PracticeGallery";
+import { getAchievements } from "@/data/achievements.server";
 
-export default function SijaPage() {
+export default async function SijaPage() {
+  const achievements = await getAchievements();
+
   return (
     <main id="main-content">
       <HeroSection />
@@ -17,7 +20,7 @@ export default function SijaPage() {
       <IdentitySection />
       <TeachersSection />
       <GraduateSection />
-      <AchievementsSection />
+      <AchievementsSection achievements={achievements} />
       <PartnersSection />
       <PracticeGallery />
     </main>

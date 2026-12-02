@@ -147,3 +147,99 @@
     scroll-behavior: auto;
   }
 }
+
+/* Mitra Industri marquee */
+.mitra-marquee-viewport {
+  overflow: hidden;
+  border-block: 1px solid var(--ink-navy);
+  background: var(--surface-white);
+}
+
+.mitra-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: mitra-scroll-logos 40s linear infinite;
+}
+
+.mitra-marquee-track + .mitra-marquee-track {
+  animation-direction: reverse;
+}
+
+.mitra-marquee-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-around;
+  min-width: 100vw;
+  gap: clamp(2rem, 5vw, 5rem);
+  padding: 1.5rem clamp(1rem, 2.5vw, 2.5rem);
+}
+
+.mitra-marquee-logo {
+  position: relative;
+  display: grid;
+  width: 7rem;
+  height: 3.5rem;
+  flex: none;
+  place-items: center;
+}
+
+@media (min-width: 640px) {
+  .mitra-marquee-logo {
+    width: 10rem;
+    height: 4.5rem;
+  }
+}
+
+.mitra-marquee-control {
+  display: block;
+  width: fit-content;
+  margin: 0.75rem clamp(1rem, 4vw, 3rem) 0 auto;
+  cursor: pointer;
+  color: var(--ink-navy);
+  font-size: 0.875rem;
+  text-decoration: underline;
+}
+
+.mitra-marquee-pause:focus-visible ~ .mitra-marquee-control {
+  outline: 3px solid var(--brand-orange);
+  outline-offset: 3px;
+}
+
+.mitra-marquee-pause:checked ~ .mitra-marquee-control {
+  background: var(--brand-peach);
+}
+
+.mitra-marquee-pause:checked ~ .mitra-marquee-viewport {
+  overflow-x: auto;
+}
+
+.mitra-marquee-pause:checked ~ .mitra-marquee-viewport .mitra-marquee-track {
+  animation: none;
+}
+
+.mitra-marquee-pause:checked ~ .mitra-marquee-viewport .mitra-marquee-duplicate {
+  display: none;
+}
+
+@keyframes mitra-scroll-logos {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mitra-marquee-control,
+  .mitra-marquee-pause,
+  .mitra-marquee-duplicate {
+    display: none;
+  }
+
+  .mitra-marquee-viewport {
+    overflow-x: auto;
+  }
+
+  .mitra-marquee-track {
+    animation: none;
+  }
+}

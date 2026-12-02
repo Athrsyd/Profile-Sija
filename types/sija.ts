@@ -2,6 +2,15 @@
 
 import type { StaticImageData } from "next/image";
 
+export type Partner = {
+  id: string;
+  name: string;
+  logo?: { src: string | StaticImageData; alt?: string };
+  industry?: string;
+  collaboration?: string;
+  website?: string;
+};
+
 export type Achievement = {
   id: string;
   image: { src: string; alt: string } | null;

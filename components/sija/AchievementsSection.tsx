@@ -1,7 +1,8 @@
 import Image from "next/image";
-import { achievements, demoAchievements } from "@/data/sija";
+import { demoAchievements } from "@/data/sija";
+import type { Achievement } from "@/types/sija";
 
-const AchievementsSection = () => {
+const AchievementsSection = ({ achievements = [] }: { achievements?: Achievement[] }) => {
   const showDemo = process.env.NODE_ENV === "development" && achievements.length === 0;
   const entries = showDemo ? demoAchievements : [...achievements].sort(
     (a, b) => b.year - a.year || (b.date ?? "").localeCompare(a.date ?? ""),

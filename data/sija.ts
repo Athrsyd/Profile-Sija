@@ -3,11 +3,36 @@
 import type {
   Achievement,
   GraduatePath,
+  Partner,
   PracticeGalleryItem,
 } from "@/types/sija";
 import practiceSampleImage from "./image.png";
+import optimusLogo from "../public/mitra/PT. Optimus Teknologi Pro.png";
 
-export const achievements: Achievement[] = [];
+export const partners: Partner[] = [
+  "PT Braja Mukti Cakra.png",
+  "PT Compnet Nusantara Integrator.png",
+  "PT Inul Vizta Internasional.png",
+  "PT Melon Branding Agency.webp",
+  "PT Metrocom.png",
+  "PT Monstera Tech.png",
+  "PT Sadikun.jpg",
+  "PT Toyota Tsusho.jpg",
+  "PT. Ide Solusi Integrasi.png",
+  "PT. muarateweh spring.jpg",
+  "PT. Neo Integra.webp",
+  "PT. Optimus Teknologi Pro.png",
+  "PT. Tegar Solusi Indonesia.png",
+  "PT. Golden Solusi Indonesia.png"
+].map((file) => ({
+  id: file,
+  name: file.replace(/\.[^.]+$/, "").replace("muarateweh spring", "Muarateweh Spring"),
+  logo: {
+    src: file === "PT. Optimus Teknologi Pro.png"
+      ? optimusLogo
+      : `/mitra/${encodeURIComponent(file)}`,
+  },
+}));
 
 const demoAchievement: Achievement = {
   id: "demo",
