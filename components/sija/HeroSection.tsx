@@ -91,8 +91,8 @@ export default function HeroSection() {
         <defs>
           <pattern
             id="sija-hero-dot-grid"
-            width="20"
-            height="20"
+            width="25"
+            height="25"
             patternUnits="userSpaceOnUse"
           >
             <circle cx="4" cy="4" r="1" fill="#051329" fillOpacity="0.3" />
