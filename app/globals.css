@@ -4,7 +4,7 @@
    SIJA SMKN 26 Jakarta — Design System Tokens (Bold Pop-Tech & Soft Neo-Brutalism)
    Source of truth: docs/DESIGN.md
    ========================================================================== */
-body::-webkit-scrollbar {
+*::-webkit-scrollbar {
   display: none;
 }
 :root {

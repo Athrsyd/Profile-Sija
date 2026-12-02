@@ -1,12 +1,37 @@
 "use client";
-
 import { useCallback, useState, useSyncExternalStore } from "react";
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import { ArrowUpRight, Image as ImageIcon } from "lucide-react";
 import Lightbox, { type LightboxItem } from "@/components/ui/Lightbox";
 import { practiceGallery } from "@/data/sija";
+import type { PracticeGalleryItem } from "@/types/sija";
 
 const DEFAULT_RATIO = 4 / 3;
+
+function isValidImageSrc(
+  src: PracticeGalleryItem["src"]
+): src is string | StaticImageData {
+  if (!src) return false;
+  if (typeof src !== "string") return true;
+  return (
+    src.startsWith("/") ||
+    src.startsWith("http://") ||
+    src.startsWith("https://") ||
+    src.startsWith("data:") ||
+    src.startsWith("blob:")
+  );
+}
+
+function getEffectiveRatio(
+  item: PracticeGalleryItem,
+  detectedRatio?: number
+) {
+  if (detectedRatio) return detectedRatio;
+  if (item.src && typeof item.src !== "string" && item.src.width && item.src.height) {
+    return item.src.width / item.src.height;
+  }
+  return item.ratio ?? DEFAULT_RATIO;
+}
 
 function subscribeResize(onStoreChange: () => void) {
   window.addEventListener("resize", onStoreChange);
@@ -60,7 +85,7 @@ export default function PracticeGallery() {
   const columnHeights = Array.from({ length: columnCount }, () => 0);
 
   practiceGallery.forEach((item, index) => {
-    const effectiveRatio = detectedRatios[index] ?? item.ratio ?? DEFAULT_RATIO;
+    const effectiveRatio = getEffectiveRatio(item, detectedRatios[index]);
     let shortestCol = 0;
     for (let col = 1; col < columnCount; col += 1) {
       if (columnHeights[col] < columnHeights[shortestCol]) {
@@ -72,9 +97,9 @@ export default function PracticeGallery() {
   });
 
   const lightboxItems: LightboxItem[] = practiceGallery.map((item, index) => {
-    const effectiveRatio = detectedRatios[index] ?? item.ratio ?? DEFAULT_RATIO;
+    const effectiveRatio = getEffectiveRatio(item, detectedRatios[index]);
     return {
-      src: item.src,
+      src: isValidImageSrc(item.src) ? item.src : null,
       alt: item.title,
       title: item.title,
       caption: item.caption,
@@ -88,9 +113,9 @@ export default function PracticeGallery() {
     <section
       id="dokumentasi"
       aria-labelledby="dokumentasi-heading"
-      className="bg-surface-white px-4 py-12 text-ink-navy sm:px-6 sm:py-16 lg:px-8 lg:py-20"
+      className="bg-surface-white px-5 py-12 text-ink-navy sm:px-8 sm:py-16 lg:px-10 lg:py-20"
     >
-      <div className="mx-auto w-full max-w-7xl">
+      <div className="mx-auto w-full max-w-6xl">
         {/* Section Header */}
         <div className="flex max-w-3xl flex-col items-start gap-2.5 text-left">
           <h2
@@ -126,8 +151,11 @@ export default function PracticeGallery() {
             <div key={`col-${colIndex}`} className="flex flex-col gap-4 sm:gap-5">
               {itemIndices.map((index) => {
                 const item = practiceGallery[index];
-                const effectiveRatio =
-                  detectedRatios[index] ?? item.ratio ?? DEFAULT_RATIO;
+                const effectiveRatio = getEffectiveRatio(
+                  item,
+                  detectedRatios[index]
+                );
+                const validSrc = isValidImageSrc(item.src) ? item.src : null;
                 const placeholderText = `Foto ${getRatioLabel(effectiveRatio)} — ${item.title}`;
 
                 return (
@@ -145,11 +173,15 @@ export default function PracticeGallery() {
                       </span>
                     )}
 
-                    {item.src ? (
+                    {validSrc ? (
                       <Image
-                        src={item.src}
+                        src={validSrc}
                         alt={item.title}
                         fill
+                        unoptimized={
+                          typeof validSrc === "string" &&
+                          /^https?:\/\//i.test(validSrc)
+                        }
                         sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                         onLoad={(event) =>
                           handleImageLoad(

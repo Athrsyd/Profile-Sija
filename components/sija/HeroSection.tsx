@@ -80,7 +80,7 @@ export default function HeroSection() {
       ref={sectionRef}
       id="hero"
       aria-labelledby="hero-heading"
-      className="relative overflow-hidden bg-surface-white px-4 py-16 text-center sm:px-6 sm:py-24 lg:px-8 lg:py-28 xl:py-32"
+      className="min-h-dvh flex justify-center items-center relative overflow-hidden bg-surface-white px-4 py-16 text-center sm:px-6 sm:py-24 lg:px-8 lg:py-28 xl:py-32"
     >
       {/* Subtle Vector Dot Grid Background */}
       <svg
@@ -95,7 +95,7 @@ export default function HeroSection() {
             height="20"
             patternUnits="userSpaceOnUse"
           >
-            <circle cx="2" cy="2" r="1" fill="#051329" fillOpacity="0.14" />
+            <circle cx="4" cy="4" r="1" fill="#051329" fillOpacity="0.3" />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#sija-hero-dot-grid)" />

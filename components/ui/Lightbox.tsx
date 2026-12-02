@@ -1,10 +1,10 @@
 "use client";
-
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Image as ImageIcon, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Image as ImageIcon } from "lucide-react";
+import Image, { type StaticImageData } from "next/image";
 
 export interface LightboxItem {
-  src?: string | null;
+  src?: string | StaticImageData | null;
   alt: string;
   title?: string;
   caption?: string;
@@ -29,13 +29,11 @@ export function Lightbox({
   onChangeIndex,
 }: LightboxProps) {
   const [naturalRatios, setNaturalRatios] = useState<Record<string, number>>(
-    {}
+    {},
   );
 
   const isOpen =
-    activeIndex !== null &&
-    activeIndex >= 0 &&
-    activeIndex < items.length;
+    activeIndex !== null && activeIndex >= 0 && activeIndex < items.length;
 
   const hasMultiple = items.length > 1 && Boolean(onChangeIndex);
 
@@ -65,8 +63,20 @@ export function Lightbox({
   if (!isOpen || activeIndex === null) return null;
 
   const currentItem = items[activeIndex];
+  const resolvedSrc =
+    typeof currentItem.src === "string"
+      ? currentItem.src
+      : (currentItem.src?.src ?? null);
+  const staticRatio =
+    currentItem.src &&
+    typeof currentItem.src !== "string" &&
+    currentItem.src.width &&
+    currentItem.src.height
+      ? currentItem.src.width / currentItem.src.height
+      : undefined;
   const activeRatio =
-    (currentItem.src ? naturalRatios[currentItem.src] : undefined) ??
+    (resolvedSrc ? naturalRatios[resolvedSrc] : undefined) ??
+    staticRatio ??
     currentItem.ratio ??
     DEFAULT_LIGHTBOX_RATIO;
 
@@ -84,15 +94,15 @@ export function Lightbox({
       role="dialog"
       aria-modal="true"
       aria-label={currentItem.title ?? currentItem.alt}
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-ink-navy/92 p-4 sm:p-6"
+      className="fixed overflow-hidden inset-0 z-50 flex items-center justify-center overflow-y-auto bg-ink-navy/75 backdrop-blur-xs p-4 sm:p-6"
       onClick={onClose}
     >
       <div
-        className="flex max-w-[92vw] flex-col items-center gap-3.5"
+        className="flex max-w-[90vw] flex-col items-center gap-3.5 overflow-hidden"
         onClick={(event) => event.stopPropagation()}
       >
         {/* Minimalist Top Bar */}
-        <div className="flex w-full items-center justify-between gap-3">
+        <div className="flex w-full items-center justify-between gap-3 overflow-hidden">
           <div className="flex items-center gap-2.5">
             {items.length > 1 && (
               <span className="font-mono text-xs font-semibold tracking-wider text-surface-ice/80">
@@ -107,14 +117,14 @@ export function Lightbox({
             )}
           </div>
 
-          <button
+          {/* <button
             type="button"
             onClick={onClose}
             aria-label="Tutup pratinjau"
             className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl brutal-border-thin bg-surface-white text-ink-navy brutal-shadow-xs brutal-interactive brutal-focus"
           >
             <X className="h-4 w-4" aria-hidden="true" />
-          </button>
+          </button> */}
         </div>
 
         {/* Media Stage Fitted to Actual Aspect Ratio */}
@@ -133,29 +143,39 @@ export function Lightbox({
           <div
             style={{
               aspectRatio: String(activeRatio),
-              width: `min(86vw, calc(64vh * ${activeRatio}))`,
+              width: `min(86vw, calc(72.4vh * ${activeRatio}))`,
               maxWidth: "860px",
             }}
-            className="relative flex items-center justify-center overflow-hidden rounded-2xl brutal-border bg-placeholder shadow-[5px_5px_0_0_#FF542E]"
+            className="relative flex items-center justify-center
+             overflow-hidden rounded-2xl brutal-border bg-placeholder shadow-[5px_5px_0_0_#FF542E]"
           >
-            {currentItem.src ? (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img
-                src={currentItem.src}
-                alt={currentItem.alt}
-                onLoad={(event) => {
-                  const { naturalWidth, naturalHeight } = event.currentTarget;
-                  const src = currentItem.src;
-                  if (!src || !naturalWidth || !naturalHeight) return;
-                  const ratio = naturalWidth / naturalHeight;
-                  setNaturalRatios((prev) =>
-                    prev[src] && Math.abs(prev[src] - ratio) < 0.01
-                      ? prev
-                      : { ...prev, [src]: ratio }
-                  );
-                }}
-                className="h-full w-full object-cover"
-              />
+            {currentItem.src && resolvedSrc ? (
+              <a
+                href={resolvedSrc}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="relative block h-full w-full"
+              >
+                <Image
+                  src={currentItem.src}
+                  alt={currentItem.alt}
+                  fill
+                  unoptimized={/^https?:\/\//i.test(resolvedSrc)}
+                  sizes="(min-width: 1024px) 860px, 86vw"
+                  onLoad={(event) => {
+                    const { naturalWidth, naturalHeight } = event.currentTarget;
+                    if (!resolvedSrc || !naturalWidth || !naturalHeight) return;
+                    const ratio = naturalWidth / naturalHeight;
+                    setNaturalRatios((prev) =>
+                      prev[resolvedSrc] &&
+                      Math.abs(prev[resolvedSrc] - ratio) < 0.01
+                        ? prev
+                        : { ...prev, [resolvedSrc]: ratio },
+                    );
+                  }}
+                  className="cursor-pointer object-cover"
+                />
+              </a>
             ) : (
               <div className="flex flex-col items-center justify-center gap-2.5 px-6 text-center">
                 <ImageIcon

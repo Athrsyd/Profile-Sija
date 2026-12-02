@@ -1,5 +1,7 @@
 // BAGIAN BANG ALIP START
 
+import type { StaticImageData } from "next/image";
+
 export type Achievement = {
   id: string;
   image: { src: string; alt: string } | null;
@@ -41,7 +43,7 @@ export type Achievement = {
     };
 
     export type PracticeGalleryItem = {
-      src: string | null;
+      src: string | StaticImageData | null;
       title: string;
       caption?: string;
       category?: string;

@@ -5,6 +5,7 @@ import type {
   GraduatePath,
   PracticeGalleryItem,
 } from "@/types/sija";
+import practiceSampleImage from "./image.png";
 
 export const achievements: Achievement[] = [];
 
@@ -326,7 +327,7 @@ export const practiceGallery: PracticeGalleryItem[] = [
     ratio: 3 / 4,
   },
   {
-    src: null,
+    src: practiceSampleImage,
     title: "Instalasi Linux Server & Virtualisasi",
     caption:
       "Deployment layanan jaringan berbasis Linux Server dan pengelolaan mesin virtual untuk simulasi infrastruktur cloud sekolah.",
@@ -340,7 +341,7 @@ export const practiceGallery: PracticeGalleryItem[] = [
     ratio: 4 / 3,
   },
   {
-    src: null,
+    src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQbjV9EQKxG92myIjl_8n-U07T8ql6p6b_uaxmhiDJM8g&s=10",
     title: "Pair Programming Proyek Aplikasi Web",
     caption:
       "Kolaborasi siswa membangun aplikasi web full-stack menggunakan workflow modern, version control, dan code review berpasangan.",
@@ -356,7 +357,7 @@ export const practiceGallery: PracticeGalleryItem[] = [
   {
     src: null,
     title: "Perakitan Mikrokontroler & Sensor",
-    category: "IOT & HARDWARE",
+    // category: "IOT & HARDWARE",
     caption:
       "Praktik perakitan rangkaian sensor, aktuator, dan pemrograman mikrokontroler untuk sistem otomasi berbasis Internet of Things.",
     ratio: 4 / 3,
