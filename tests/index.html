@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test Embed SIJA — SMKN 26 Jakarta</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
+        background-color: #ffffff;
+        color: #0f172a;
+      }
+
+
+      /* Fixed School Header (Top Bar + Navbar) */
+      .school-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 99999;
+        width: 100%;
+      }
+
+      .top-banner {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 41px;
+        padding: 0 16px;
+        background-color: #cfa65c;
+        color: #1a1a1a;
+        font-size: 13.5px;
+        font-weight: 400;
+        letter-spacing: 0.01em;
+        text-align: center;
+      }
+
+      .navbar {
+        display: flex;
+        align-items: center;
+        height: 60px;
+        padding: 0 40px 0 36px;
+        background-color: #082744;
+        color: #ffffff;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+        text-decoration: none;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        margin: 0 0 0 34px;
+        padding: 0;
+        list-style: none;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .nav-links::-webkit-scrollbar {
+        display: none;
+      }
+
+      .nav-item {
+        position: relative;
+        flex-shrink: 0;
+      }
+
+      .nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        padding: 5px 0;
+        color: #eef2f6;
+        font-size: 14.5px;
+        font-weight: 400;
+        text-decoration: none;
+        white-space: nowrap;
+        border-bottom: 1.5px solid transparent;
+        transition: color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .nav-link:hover {
+        color: #ffffff;
+      }
+
+      .nav-link.active {
+        color: #d4aa5d;
+        border-bottom-color: #d4aa5d;
+      }
+
+      .caret {
+        display: inline-block;
+        font-size: 8.5px;
+        line-height: 1;
+        color: #ffffff;
+        transform: translateY(1px);
+      }
+
+      .social-links {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-left: auto;
+        flex-shrink: 0;
+      }
+
+      .social-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        color: #030712;
+        transition: opacity 0.15s ease, transform 0.15s ease;
+      }
+
+      .social-link:hover {
+        opacity: 0.72;
+        transform: translateY(-1px);
+      }
+
+      .mobile-toggle {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        margin-left: auto;
+        width: 38px;
+        height: 38px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 6px;
+        background: transparent;
+        color: #ffffff;
+        cursor: pointer;
+      }
+
+      @media (max-width: 1120px) {
+        .navbar {
+          padding: 0 20px;
+        }
+
+        .nav-links {
+          gap: 16px;
+          margin-left: 22px;
+        }
+      }
+
+      @media (max-width: 1024px) {
+        .nav-links,
+        .social-links {
+          display: none;
+        }
+
+        .school-header.is-open .nav-links {
+          position: absolute;
+          top: 101px;
+          left: 0;
+          right: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 12px;
+          margin-left: 0;
+          padding: 16px 24px 20px;
+          background-color: #082744;
+          border-top: 1px solid rgba(255, 255, 255, 0.12);
+          box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+        }
+
+        .mobile-toggle {
+          display: inline-flex;
+        }
+      }
+
+      .embed-iframe {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="school-header" id="schoolHeader">
+      <div class="top-banner">
+        SMKN 26 Jakarta Belajar Bekerja Membangun
+      </div>
+
+      <nav class="navbar" aria-label="Navigasi Utama SMKN 26 Jakarta">
+        <a href="#top" class="brand" aria-label="Beranda SMKN 26 Jakarta">
+          <img
+            src="./image.png"
+            alt="Logo SMKN 26 Jakarta"
+            style="height: 50px; width: auto; display: block;"
+          />
+        </a>
+
+        <ul class="nav-links">
+          <li class="nav-item">
+            <a href="#" class="nav-link active">Beranda</a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              Profil <span class="caret" aria-hidden="true">▼</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              BLUD <span class="caret" aria-hidden="true">▼</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              Jurusan <span class="caret" aria-hidden="true">▼</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              Program <span class="caret" aria-hidden="true">▼</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">Prestasi</a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">Berita</a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">Kontak Kami</a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              Portal Informasi <span class="caret" aria-hidden="true">▼</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="social-links" aria-label="Media Sosial">
+          <!-- Facebook -->
+          <a href="#" class="social-link" aria-label="Facebook">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.23.19 2.23.19v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.45 2.9h-2.33v7a10 10 0 0 0 8.44-9.9c0-5.53-4.5-10.02-10-10.02Z"
+              />
+            </svg>
+          </a>
+          <!-- Instagram -->
+          <a href="#" class="social-link" aria-label="Instagram">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+              <circle cx="12" cy="12" r="4.2" />
+              <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
+            </svg>
+          </a>
+          <!-- LinkedIn plain 'in' -->
+          <a href="#" class="social-link" aria-label="LinkedIn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.16 8.22C14.37 8.22 13.48 9.2 13.02 9.93V8.5H9.65C9.7 9.48 9.65 19.5 9.65 19.5H13.02V13.36C13.02 13.02 13.05 12.69 13.15 12.45C13.42 11.78 14.03 11.09 15.07 11.09C16.41 11.09 17.06 12.11 17.06 13.6V19.5H20.44V13.02Z"
+              />
+            </svg>
+          </a>
+          <!-- X -->
+          <a href="#" class="social-link" aria-label="X">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"
+              />
+            </svg>
+          </a>
+        </div>
+
+        <button
+          type="button"
+          class="mobile-toggle"
+          aria-label="Toggle menu navigasi"
+          onclick="document.getElementById('schoolHeader').classList.toggle('is-open')"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+          </svg>
+        </button>
+      </nav>
+    </header>
+
+    <iframe
+      class="embed-iframe"
+      src="https://test-profile-sija.vercel.app/"
+      style="width: 100%; height: 100vh; border: none;"
+      title="Profil Jurusan SIJA SMKN 26 Jakarta"
+    ></iframe>
+  </body>
+</html>
