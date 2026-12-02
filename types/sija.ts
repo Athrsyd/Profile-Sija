@@ -40,6 +40,15 @@ export type Achievement = {
       };
     };
 
+    export type PracticeGalleryItem = {
+      src: string | null;
+      title: string;
+      caption?: string;
+      category?: string;
+      /** Rasio fallback (width / height) saat src masih null; foto asli otomatis mengikuti rasio naturalnya */
+      ratio?: number;
+    };
+
     // BAGIAN ALIP 11 END
 
 

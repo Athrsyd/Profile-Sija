@@ -22,17 +22,17 @@ interface HeadGreetingContent {
 const HEAD_PROFILE: HeadGreetingProfile = {
   name: "Kuri Asih",
   degree: "S.E., M.Kom.",
-  role: "Ketua Jurusan SIJA",
+  role: "Kepala Jurusan SIJA",
   badgeLabel: "SIJA",
   photoSrc: null,
-  photoAlt: "Foto resmi Ibu Kuri Asih, Ketua Jurusan SIJA SMKN 26 Jakarta",
+  photoAlt: "Foto resmi Ibu Kuri Asih, Kepala Jurusan SIJA SMKN 26 Jakarta",
   photoPlaceholderNote: "Ganti dengan foto resmi Ibu Kuri Asih",
 };
 
 const HEAD_GREETING: HeadGreetingContent = {
   eyebrow: "SAMBUTAN KAJUR",
   headingPrimary: "Sambutan",
-  headingHighlight: "Ketua Jurusan",
+  headingHighlight: "Kepala Jurusan",
   subheading: "Selamat Datang di Jurusan SIJA",
   paragraphs: [
     "Salam sejahtera bagi kita semua. Selamat datang di website resmi Jurusan Sistem Informasi, Jaringan, dan Aplikasi (SIJA). Kami menyambut dengan hangat para siswa, orang tua, dan seluruh pengunjung yang telah meluangkan waktu untuk mengenal jurusan kami.",
@@ -58,9 +58,9 @@ function AvatarSilhouette() {
 function ProfilePortraitCard({ profile }: { profile: HeadGreetingProfile }) {
   return (
     <div className="brutal-border brutal-shadow-md relative aspect-[4/4.2] w-full overflow-hidden rounded-2xl bg-placeholder md:aspect-auto md:min-h-[260px] md:flex-1">
-      <span className="absolute left-3.5 top-3.5 z-10 rounded-full bg-brand-orange px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-surface-white">
+      {/* <span className="absolute left-3.5 top-3.5 z-10 rounded-full bg-brand-orange px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-surface-white">
         {profile.badgeLabel}
-      </span>
+      </span> */}
 
       {profile.photoSrc ? (
         <Image
@@ -111,13 +111,13 @@ function GreetingMessage({
   return (
     <div className="flex flex-col justify-between md:h-full">
       <div>
-        <span className="inline-flex items-center gap-2 rounded-full bg-ink-navy px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-surface-white">
+        {/* <span className="inline-flex items-center gap-2 rounded-full bg-ink-navy px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-surface-white">
           <span
             aria-hidden="true"
             className="h-2 w-2 rounded-full bg-brand-orange"
           />
           {content.eyebrow}
-        </span>
+        </span> */}
 
         <h2
           id="sambutan-kajur-heading"

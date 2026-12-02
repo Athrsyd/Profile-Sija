@@ -1,7 +1,10 @@
 // BAGIAN BANG ALIP START
 
-import type { Achievement } from "@/types/sija";
-import type { GraduatePath } from "@/types/sija";
+import type {
+  Achievement,
+  GraduatePath,
+  PracticeGalleryItem,
+} from "@/types/sija";
 
 export const achievements: Achievement[] = [];
 
@@ -311,6 +314,59 @@ export const graduatePaths: GraduatePath[] = [
         },
       ],
     },
+  },
+];
+
+export const practiceGallery: PracticeGalleryItem[] = [
+  {
+    src: null,
+    title: "Konfigurasi Rack Server & MikroTik",
+    caption:
+      "Siswa melakukan konfigurasi routing, VLAN, serta manajemen bandwidth pada rack server dan perangkat MikroTik di laboratorium jaringan.",
+    ratio: 3 / 4,
+  },
+  {
+    src: null,
+    title: "Instalasi Linux Server & Virtualisasi",
+    caption:
+      "Deployment layanan jaringan berbasis Linux Server dan pengelolaan mesin virtual untuk simulasi infrastruktur cloud sekolah.",
+    ratio: 16 / 9,
+  },
+  {
+    src: null,
+    title: "Monitoring Server & Dashboard",
+    caption:
+      "Pemantauan performa server, trafik jaringan, dan metrik sistem secara real-time melalui dashboard observabilitas.",
+    ratio: 4 / 3,
+  },
+  {
+    src: null,
+    title: "Pair Programming Proyek Aplikasi Web",
+    caption:
+      "Kolaborasi siswa membangun aplikasi web full-stack menggunakan workflow modern, version control, dan code review berpasangan.",
+    ratio: 1,
+  },
+  {
+    src: null,
+    title: "Prototipe Smart Home IoT",
+    caption:
+      "Pengembangan prototipe rumah pintar berbasis sensor terintegrasi yang dapat dikendalikan jarak jauh melalui aplikasi web.",
+    ratio: 3 / 4,
+  },
+  {
+    src: null,
+    title: "Perakitan Mikrokontroler & Sensor",
+    category: "IOT & HARDWARE",
+    caption:
+      "Praktik perakitan rangkaian sensor, aktuator, dan pemrograman mikrokontroler untuk sistem otomasi berbasis Internet of Things.",
+    ratio: 4 / 3,
+  },
+  {
+    src: null,
+    title: "Crimping & Instalasi Kabel UTP",
+    caption:
+      "Praktikum pengkabelan terstruktur, crimping konektor RJ45, dan pengujian konektivitas jaringan lokal menggunakan LAN tester.",
+    ratio: 4 / 3,
   },
 ];
 
