@@ -31,7 +31,7 @@ const HEAD_PROFILE: HeadGreetingProfile = {
 };
 
 const HEAD_GREETING: HeadGreetingContent = {
-  eyebrow: "SAMBUTAN KAJUR",
+  eyebrow: "SAMBUTAN KAKOMLI",
   headingPrimary: "Sambutan",
   headingHighlight: "Kepala Kompetensi Keahlian (KaKomLi)",
   subheading: "Selamat Datang di Jurusan SIJA",

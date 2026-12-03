@@ -285,9 +285,9 @@ export default function GraduateSection() {
   return (
     <section
       id="prospek"
-      className="bg-surface-white px-3 py-6 text-ink-navy sm:px-6 sm:py-8 lg:py-8"
+      className="bg-surface-white px-4 py-8 text-ink-navy sm:px-6 sm:py-10 lg:px-8 lg:py-12"
     >
-      <div className="mx-auto w-full max-w-7xl surface-ice-container px-4 py-6 sm:px-7 sm:py-8 lg:px-10 lg:py-9">
+      <div className="mx-auto w-full max-w-6xl">
         {/* Section Heading */}
         <div className="flex max-w-3xl flex-col items-start gap-2 text-left">
           <h2 className="text-2xl font-extrabold leading-tight tracking-tight text-ink-navy sm:text-3xl lg:text-[32px]">
@@ -321,7 +321,7 @@ export default function GraduateSection() {
                   d={d}
                   fill="none"
                   stroke="#051329"
-                  strokeOpacity={0.25}
+                  strokeOpacity={0.4}
                   strokeWidth={2}
                   strokeDasharray="5 5"
                 />
@@ -484,7 +484,7 @@ export default function GraduateSection() {
             ref={detailRef}
             role="tabpanel"
             aria-label={activePath.data.title}
-            className="relative z-10 flex flex-col rounded-3xl bg-surface-white p-5 brutal-border brutal-shadow-lg sm:p-6 lg:min-h-[424px]"
+            className="relative z-10 flex flex-col rounded-3xl bg-surface-ice p-5 text-ink-navy brutal-border brutal-shadow-lg sm:p-6 lg:min-h-106"
           >
             <div className="flex flex-col items-start gap-2 border-b border-ink-navy/15 pb-3 sm:flex-row sm:items-center sm:justify-between">
               <span className="inline-flex items-center rounded-full bg-ink-navy px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-surface-white">
@@ -517,16 +517,16 @@ export default function GraduateSection() {
                   target="_blank"
                   rel="noopener noreferrer"
                   title={`Cari info tentang ${item.name} di Google`}
-                  className="inline-flex items-center rounded-full overflow-hidden group shrink-0  border-[1.5px] border-brand-orange bg-surface-white px-3 py-1 text-xs font-semibold text-ink-navy transition-colors hover:bg-brand-orange hover:text-surface-white brutal-focus sm:text-[13px]"
+                  className="inline-flex items-center rounded-full overflow-hidden group shrink-0  border-[1.5px] border-brand-orange/50 bg-surface-white px-3 py-1 text-xs font-semibold text-ink-navy transition-colors hover:bg-brand-orange hover:text-surface-white brutal-focus sm:text-[13px]"
                 >
                   {item.name} 
-                  <ArrowRight className="h-4 w-4 opacity-0 -rotate-0 -translate-x-10 transition-all group-hover:translate-x-1 group-hover:block group-hover:opacity-100"/>
+                  <ArrowRight className="h-4 w-4 opacity-0 -rotate-0 -translate-x-10 transition-all delay-150 group-hover:translate-x-1 group-hover:block group-hover:opacity-100"/>
                 </a>
               ))}
             </div>
 
             <div className="mt-auto pt-4">
-              <div className="flex items-start gap-2 rounded-xl border border-ink-navy/15 bg-placeholder px-3.5 py-2.5 text-xs leading-relaxed text-text-muted">
+              <div className="flex items-start gap-2 rounded-xl border border-ink-navy/15 bg-white px-3.5 py-2.5 text-xs leading-relaxed text-text-muted">
                 <Lightbulb
                   className="mt-0.5 h-4 w-4 shrink-0 text-brand-orange"
                   aria-hidden="true"
