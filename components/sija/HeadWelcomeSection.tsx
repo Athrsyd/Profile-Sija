@@ -22,17 +22,18 @@ interface HeadGreetingContent {
 const HEAD_PROFILE: HeadGreetingProfile = {
   name: "Kuri Asih",
   degree: "S.E., M.Kom.",
-  role: "Kepala Jurusan SIJA",
+  role: "Kepala Kompetensi Keahlian SIJA",
   badgeLabel: "SIJA",
   photoSrc: null,
-  photoAlt: "Foto resmi Ibu Kuri Asih, Kepala Jurusan SIJA SMKN 26 Jakarta",
+  photoAlt:
+    "Foto resmi Ibu Kuri Asih, Kepala Kompetensi Keahlian SIJA SMKN 26 Jakarta",
   photoPlaceholderNote: "Ganti dengan foto resmi Ibu Kuri Asih",
 };
 
 const HEAD_GREETING: HeadGreetingContent = {
   eyebrow: "SAMBUTAN KAJUR",
   headingPrimary: "Sambutan",
-  headingHighlight: "Kepala Jurusan",
+  headingHighlight: "Kepala Kompetensi Keahlian (KaKomLi)",
   subheading: "Selamat Datang di Jurusan SIJA",
   paragraphs: [
     "Salam sejahtera bagi kita semua. Selamat datang di website resmi Jurusan Sistem Informasi, Jaringan, dan Aplikasi (SIJA). Kami menyambut dengan hangat para siswa, orang tua, dan seluruh pengunjung yang telah meluangkan waktu untuk mengenal jurusan kami.",
@@ -121,10 +122,10 @@ function GreetingMessage({
 
         <h2
           id="sambutan-kajur-heading"
-          className="mt-4 text-3xl font-black leading-[1.12] tracking-tight text-ink-navy sm:text-4xl lg:text-[2.75rem]"
+          className="mt-4 text-xl font-black leading-[1.15] tracking-tight text-ink-navy sm:text-2xl lg:text-[1.75rem] xl:text-[2rem]"
         >
           <span className="block">{content.headingPrimary}</span>
-          <span className="block text-brand-orange">
+          <span className="block text-brand-orange lg:whitespace-nowrap">
             {content.headingHighlight}
           </span>
         </h2>
