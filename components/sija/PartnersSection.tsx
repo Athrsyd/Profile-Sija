@@ -11,7 +11,7 @@ const PartnersSection = () => {
       aria-labelledby="mitra-heading"
       className="py-12 sm:py-16"
     >
-      <div className="mx-auto max-w-7xl px-6 sm:px-10 lg:px-14">
+      <div className="mx-auto max-w-7xl  px-6 sm:px-10 lg:px-14">
         <h2
           id="mitra-heading"
           className="text-3xl font-black tracking-tight text-ink-navy sm:text-5xl"
