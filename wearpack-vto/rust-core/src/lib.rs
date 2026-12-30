@@ -148,10 +148,38 @@ pub struct Point {
     visibility: f32,
 }
 
+// Calculated once in rest space. Stitching, pocket flaps and duplicate seam
+// vertices share the fabric's motion without any per-frame trigonometry.
+#[derive(Clone, Copy, Default)]
+struct Cloth {
+    sleeve: f32,
+    lift: f32,
+    wrinkle: f32,
+    slope: f32,
+}
+
+impl Cloth {
+    fn at(p: Vec3) -> Self {
+        let x = p.x.abs();
+        let inner = smoothstep(0.249, 0.275, x + (p.z * p.z * 2.65).min(0.027));
+        let cap = smoothstep(0.177, 0.288, x);
+        let blend = smoothstep(0.418, 0.557, p.y);
+        let envelope = smoothstep(0.07, 0.16, p.y) * (1. - smoothstep(0.285, 0.405, p.y));
+        let (wave, slope) = (p.y * 73. + x * 19. + 1.6 * (p.x * 15.).sin()).sin_cos();
+        Self {
+            sleeve: (inner + blend * (cap - inner)) * smoothstep(0.335, 0.36, p.y),
+            lift: smoothstep(0.105, 0.235, x) * smoothstep(0.31, 0.555, p.y),
+            wrinkle: 0.008 * envelope * wave,
+            slope: 0.008 * 73. * envelope * slope,
+        }
+    }
+}
+
 #[derive(Default)]
 struct Rig {
     rest: Vec<Vertex>,
     output: Vec<Vertex>,
+    cloth: Vec<Cloth>,
     input: [Point; 6],
     target: [Vec3; 6],
     joints: [Vec3; 6],
@@ -170,8 +198,10 @@ fn sleeve_rotation(frame: Mat3, side: f32, arm: Vec3) -> Mat3 {
         .normalized_or(outward);
     let dir = arm.normalized_or(rest);
     // Reserve room for the ribcage when arms are hanging at the sides.
+    let reach = smoothstep(0.28, 0.86, dir.dot(frame.c2).abs());
+    let clearance = 0.30 - reach * 0.42;
     let aim = dir
-        .add(outward.scale((0.30 - dir.dot(outward)).max(0.0)))
+        .add(outward.scale((clearance - dir.dot(outward)).max(0.0)))
         .normalized_or(rest);
     let axis = rest.cross(aim);
     let k = 1.0 / (1.0 + rest.dot(aim)).max(0.08);
@@ -189,18 +219,28 @@ fn sleeve_rotation(frame: Mat3, side: f32, arm: Vec3) -> Mat3 {
 impl Rig {
     // Landmarks are supplied in MediaPipe order 11, 12, 13, 14, 23, 24.
     fn observe(&mut self, dt: f32) {
+        if !self.ready {
+            for (weight, v) in self.cloth.iter_mut().zip(&self.rest) {
+                *weight = Cloth::at(v.p);
+            }
+        }
         let mut points = self.input.map(|v| v.p);
         let dx = points[0].sub(points[1]);
         let span = dx.len().max(0.01);
         let across = dx.scale(1.0 / span);
         let origin = points[0].lerp(points[1], 0.5);
-        let hip_trust = smoothstep(
-            0.30,
-            0.82,
-            self.input[4].visibility.min(self.input[5].visibility),
-        );
+        let left = self.input[4].visibility;
+        let right = self.input[5].visibility;
+        let hip_trust = smoothstep(0.2, 0.74, 0.65 * left.min(right) + 0.35 * left.max(right));
         let spine = origin.sub(points[4].lerp(points[5], 0.5));
         let up = body_up(dx, UP.scale(span).lerp(spine, hip_trust));
+        // A cropped hip may still give a usable direction. Retain only a
+        // bounded fraction of its inclination, never the extrapolated length.
+        let lean = up.lerp(
+            spine.normalized_or(up),
+            0.42 * smoothstep(0.04, 0.38, left.max(right)),
+        );
+        let inferred = origin.sub(lean.normalized_or(up).scale(span * SPINE / SHOULDERS));
         for i in 0..2 {
             let side = if i == 0 { 1.0 } else { -1.0 };
             let elbow = points[i]
@@ -210,9 +250,7 @@ impl Rig {
                 points[i + 2],
                 smoothstep(0.32, 0.75, self.input[i + 2].visibility),
             );
-            let hip = origin
-                .sub(up.scale(span * SPINE / SHOULDERS))
-                .add(dx.scale(side * 0.38));
+            let hip = inferred.add(dx.scale(side * 0.38));
             points[i + 4] = hip.lerp(points[i + 4], hip_trust);
         }
         if !self.ready || dt > 0.35 {
@@ -256,18 +294,29 @@ impl Rig {
         let hips = lh.lerp(rh, 0.5);
         let spine = center.sub(hips);
         let up = body_up(shoulders, spine);
-        let upper = Mat3::orthonormal_from_xy(shoulders, up);
+        let direction = spine.normalized_or(up);
+        // Pitch the chest in depth, keeping both ends of the shoulder axis
+        // pinned. The belt follows less so the waist can bend independently.
+        let flat = Mat3::orthonormal_from_xy(shoulders, up);
+        let pitch = direction.dot(flat.c2).clamp(-0.82, 0.82);
+        let chest = up
+            .scale((1. - pitch * pitch).sqrt())
+            .add(flat.c2.scale(pitch * 1.28));
+        let upper = Mat3::orthonormal_from_xy(shoulders, chest);
         let belt = lh.sub(rh);
-        let lower = Mat3::orthonormal_from_xy(
-            shoulders.lerp(belt, 0.69),
-            up.lerp(spine.normalized_or(up), 0.65),
-        );
+        let pelvis = body_up(belt, UP);
+        let lower =
+            Mat3::orthonormal_from_xy(shoulders.lerp(belt, 0.69), pelvis.lerp(direction, 0.44));
         let width = span / SHOULDERS;
         let sx = width * size;
-        let sy = (spine.len() / SPINE).clamp(width * 0.88, width * 1.18) * (0.65 + 0.35 * size);
+        let sy = (spine.len() / SPINE).clamp(width * 0.74, width * 1.22) * (0.65 + 0.35 * size);
         let waist = (belt.len() / (span * 0.76)).clamp(0.92, 1.12);
         let start = center.add(up.scale(span * offset));
-        let bend = hips.sub(center).add(up.scale(SPINE * sy));
+        let top = upper.c1.sub(direction);
+        let bottom = lower.c1.sub(direction);
+        let compression = upper.c1.sub(lower.c1);
+        let squeeze_x = compression.dot(upper.c0);
+        let squeeze_z = compression.dot(upper.c2);
         // Damped hem lag in stage space. Bound both tracking errors and time steps.
         let delta = center.sub(self.previous);
         self.previous = center;
@@ -286,27 +335,38 @@ impl Rig {
         let raised = [le.sub(ls), re.sub(rs)]
             .map(|d| smoothstep(-0.72, 0.08, d.normalized_or(up.scale(-1.)).dot(up)));
 
-        for (v, out) in self.rest.iter().zip(&mut self.output) {
+        for ((v, out), cloth) in self.rest.iter().zip(&mut self.output).zip(&self.cloth) {
             let p = v.p;
-            let t = smoothstep(0.02, SPINE, PIVOT - p.y);
+            // Cubic Hermite centerline. Rotate each cross-section with its
+            // tangent to keep the chest round when the wearer bends or twists.
+            let h = (PIVOT - p.y) / SPINE;
+            let t = h.clamp(0., 1.);
+            let u = 1. - t;
+            let twist = t * t * (3. - 2. * t);
+            let tangent = direction
+                .add(top.scale(u * (1. - 3. * t)))
+                .add(bottom.scale(t * (3. * t - 2.)));
+            let axis = Mat3::orthonormal_from_xy(upper.c0.lerp(lower.c0, twist), tangent);
+            let curve = direction
+                .scale(t)
+                .add(top.scale(t * u * u))
+                .sub(bottom.scale(t * t * u))
+                .add(axis.c1.scale(h - t));
             let base = start
-                .add(up.scale((p.y - PIVOT) * sy))
-                .add(bend.scale(t))
+                .sub(curve.scale(SPINE * sy))
                 .add(self.sway.scale(t * t));
-            let radial = Vec3::new(p.x * sx * (1. + (waist - 1.) * t), 0., p.z * sx);
-            let mut pos = base.add(upper.mul_vec(radial).lerp(lower.mul_vec(radial), t));
-            let mut normal = upper.mul_vec(v.n).lerp(lower.mul_vec(v.n), t);
-            // Use identical weights on duplicated seam vertices, embroidery and fabric.
-            // The inner sleeve almost touches the torso in the rest mesh. Its
-            // seam starts at x=254 mm and turns inwards towards the chest.
+            let squeeze = (p.x * 4. * squeeze_x + p.z * 8. * squeeze_z).clamp(0., 0.8);
+            let fold = cloth.wrinkle * squeeze;
+            let radial = Vec3::new(
+                p.x * (1. + (waist - 1.) * t + 4. * fold),
+                0.,
+                p.z * (1. + 8. * fold),
+            );
+            let mut pos = base.add(axis.mul_vec(radial).scale(sx));
+            let mut normal = axis.mul_vec(v.n).sub(axis.c1.scale(cloth.slope * squeeze));
             let side_idx = (p.x < 0.) as usize;
-            let x = p.x.abs();
-            let inner = smoothstep(0.249, 0.275, x + (p.z * p.z * 2.65).min(0.027));
-            let cap = smoothstep(0.177, 0.288, x);
-            let blend = smoothstep(0.418, 0.557, p.y);
-            let w = (inner + blend * (cap - inner)) * smoothstep(0.335, 0.36, p.y);
-            let lift = smoothstep(0.105, 0.235, x) * smoothstep(0.31, 0.555, p.y);
-            pos = pos.add(up.scale(0.035 * sx * lift * raised[side_idx]));
+            let w = cloth.sleeve;
+            pos = pos.add(upper.c1.scale(0.035 * sx * cloth.lift * raised[side_idx]));
             if w > 0. {
                 let side = p.x.signum();
                 let pivot = side * SHOULDERS * 0.5;
@@ -334,6 +394,7 @@ pub extern "C" fn wearpack_init(count: usize) -> *mut Vertex {
         *r = Rig {
             rest: vec![Vertex::default(); count],
             output: vec![Vertex::default(); count],
+            cloth: vec![Cloth::default(); count],
             ..Rig::default()
         };
         r.rest.as_mut_ptr()

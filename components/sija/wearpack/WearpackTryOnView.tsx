@@ -63,7 +63,8 @@ export default function WearpackTryOnView() {
   const [sizeKey, setSizeKey] = useState<SizeKey>("M");
   const [yOffset, setYOffset] = useState<number>(0);
   const [isMirrored, setIsMirrored] = useState<boolean>(true);
-  const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
+  const facingMode = useRef<"user" | "environment">("user");
+  const switchCamera = useRef<(() => void) | null>(null);
   const [showSkeleton, setShowSkeleton] = useState<boolean>(false);
   const [autoRotate, setAutoRotate] = useState<boolean>(true);
   const [studioZoom, setStudioZoom] = useState<number>(1);
@@ -143,13 +144,16 @@ export default function WearpackTryOnView() {
     let renderer: THREE.WebGLRenderer | undefined;
     let model: Awaited<ReturnType<typeof loadWearpack>> | undefined;
     let stream: MediaStream | undefined;
-    let sample: ((time: number) => void) | undefined;
+    let sample: ReturnType<typeof trackVideo> | undefined;
+    let switching = false;
+    let frameAspect = 1;
     let latest: Landmark[] | undefined;
     let aspect = 1;
     let raf = 0;
     let previous = 0;
     let lastZoom = 0;
     let wasVisible = false;
+    let softwareGL = false;
     let ready = false;
     const orbit = orbitRef.current;
 
@@ -161,7 +165,7 @@ export default function WearpackTryOnView() {
       camera.left = -aspect / 2;
       camera.right = aspect / 2;
       camera.updateProjectionMatrix();
-      const pixels = ar ? 1050000 : 1900000;
+      const pixels = ar ? 800000 : 1900000;
       const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(pixels / (w * h)));
       renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false);
       overlay.width = canvas.width;
@@ -172,6 +176,7 @@ export default function WearpackTryOnView() {
     const dispose = () => {
       if (signal.aborted) return;
       controller.abort();
+      switchCamera.current = null;
       cancelAnimationFrame(raf);
       observer.disconnect();
       stream?.getTracks().forEach((track) => track.stop());
@@ -195,12 +200,13 @@ export default function WearpackTryOnView() {
       if (signal.aborted || !renderer || !model) return;
       raf = requestAnimationFrame(render);
       if (document.hidden) return;
-      // Don't run mesh deformation at 90/120 Hz on high-refresh phones.
-      if (now - previous < 15) return;
+      // Match the camera's 30 Hz budget and leave GPU time for tracking.
+      if (now - previous < (ar ? 31 : 15)) return;
       const dt = Math.min((now - previous) / 1000, 0.06);
       previous = now;
       if (ar) {
-        sample?.(now);
+        if (switching || !stream) return;
+        sample?.(now, aspect);
         if (!ready || signal.aborted) return;
         const visible = model.fit(
           now, dt, sizeScaleRef.current, yOffsetRef.current, mirrorRef.current,
@@ -216,7 +222,7 @@ export default function WearpackTryOnView() {
         }
         wasVisible = true;
         if (showSkeletonRef.current && latest) {
-          drawSkeleton(overlay, latest, video.videoWidth / video.videoHeight);
+          drawSkeleton(overlay, latest, frameAspect);
         }
         light(video, now);
       } else {
@@ -236,15 +242,32 @@ export default function WearpackTryOnView() {
       renderer.render(scene, camera);
     };
 
-    const openCamera = async () => {
+    const openCamera = async (swap = false) => {
+      if (switching || signal.aborted) return;
       if (!navigator.mediaDevices?.getUserMedia) {
         fail("Kamera butuh HTTPS atau localhost. Kamu juga bisa melihat model di mode 360°.");
         return;
       }
+      switching = true;
+      updateArStatus("loading-camera");
+      if (swap) {
+        // Phones often require releasing one lens before opening the other.
+        // Keep the WebGL context, MediaPipe worker and Wasm allocations alive.
+        facingMode.current = facingMode.current === "user" ? "environment" : "user";
+        const old = stream;
+        stream = undefined;
+        video.srcObject = null;
+        old?.getTracks().forEach(track => track.stop());
+        model?.resetTracking?.();
+        renderer?.clear();
+        overlay.getContext("2d")?.clearRect(0, 0, overlay.width, overlay.height);
+        latest = undefined;
+        wasVisible = false;
+      }
       try {
         const next = await navigator.mediaDevices.getUserMedia({
           video: {
-            facingMode: { ideal: facingMode },
+            facingMode: { ideal: facingMode.current },
             width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 },
           },
           audio: false,
@@ -257,18 +280,21 @@ export default function WearpackTryOnView() {
         video.srcObject = next;
         await video.play();
         if (signal.aborted) return;
-        updateArStatus("loading-ai");
-        sample = trackVideo(video, signal, () => { ready = true; }, (pose) => {
+        updateArStatus(ready ? "searching" : "loading-ai");
+        sample ??= trackVideo(video, signal, () => { ready = true; }, (pose, ratio) => {
+          frameAspect = ratio;
           latest = pose.landmarks;
-          model?.observe?.(pose, aspect, video.videoWidth / video.videoHeight);
-        }, () => fail("Pelacakan tubuh gagal dimuat. Periksa koneksi atau buka mode 360°."));
+          model?.observe?.(pose, aspect, frameAspect, performance.now());
+        }, () => fail("Pelacakan tubuh gagal dimuat. Periksa koneksi atau buka mode 360°."), softwareGL);
         next.getVideoTracks()[0]?.addEventListener("ended", () => {
-          fail("Koneksi kamera terputus. Coba nyalakan lagi.");
+          if (stream === next) fail("Koneksi kamera terputus. Coba nyalakan lagi.");
         }, { signal });
       } catch (error) {
         fail(error instanceof DOMException && error.name === "NotAllowedError"
           ? "Izinkan akses kamera di pengaturan browser, lalu coba lagi."
           : "Kamera tidak bisa dibuka. Tutup aplikasi kamera lain lalu coba lagi.");
+      } finally {
+        switching = false;
       }
     };
 
@@ -288,6 +314,14 @@ export default function WearpackTryOnView() {
           canvas, alpha: true, antialias: true, preserveDrawingBuffer: true,
         });
         renderer.setClearColor(0x000000, 0);
+        if (ar) {
+          // Software WebGL can take seconds to compile each inference graph.
+          const gl = renderer.getContext();
+          const info = gl.getExtension("WEBGL_debug_renderer_info");
+          softwareGL = !!info && /swiftshader|llvmpipe|basic render driver/i.test(
+            gl.getParameter(info.UNMASKED_RENDERER_WEBGL),
+          );
+        }
         canvas.addEventListener("webglcontextrestored", resize, { signal });
         resize();
         observer.observe(stage);
@@ -295,7 +329,10 @@ export default function WearpackTryOnView() {
         fail("WebGL 2 tidak tersedia. Gunakan browser dengan akselerasi grafis aktif.");
         return;
       }
-      if (ar) void openCamera();
+      if (ar) {
+        switchCamera.current = () => void openCamera(true);
+        void openCamera();
+      }
       if (signal.aborted) return;
       try {
         model = await loadWearpack(ar, signal);
@@ -312,7 +349,7 @@ export default function WearpackTryOnView() {
     // A cancelled Strict Mode mount must not request a second camera stream.
     queueMicrotask(start);
     return dispose;
-  }, [facingMode, mode, retryToken, updateArStatus]);
+  }, [mode, retryToken, updateArStatus]);
 
   const switchMode = (next: ViewMode) => {
     if (mode === next) return;
@@ -742,9 +779,8 @@ export default function WearpackTryOnView() {
 
                   <button
                     type="button"
-                    onClick={() =>
-                      setFacingMode((prev) => (prev === "user" ? "environment" : "user"))
-                    }
+                    onClick={() => switchCamera.current?.()}
+                    disabled={arStatus === "loading-camera"}
                     title="Ganti kamera depan/belakang"
                     className="brutal-border-thin brutal-focus flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-surface-white text-ink-navy hover:bg-surface-ice"
                   >
