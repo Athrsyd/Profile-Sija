@@ -54,6 +54,8 @@ function bindCore(core: WearpackCore, parts: Part[]) {
   const occlusion = createOcclusion();
   let last = -Infinity;
   let lastAspect = 0;
+  let lastSpan = 0;
+  let lastDepth = 0;
   const indices = [11, 12, 13, 14, 23, 24];
 
   function observe(sample: Observation, aspect: number, videoAspect: number) {
@@ -64,39 +66,63 @@ function bindCore(core: WearpackCore, parts: Part[]) {
     const height = width / videoAspect;
     const dx = (left.x - right.x) * width, dy = (right.y - left.y) * height;
     const projected = Math.hypot(dx, dy);
-    if (Math.min(left.visibility, right.visibility) < 0.53 ||
-        projected < 0.065 || dx < 0.25 * projected) return;
+    const recent = time - last < 500 && Math.abs(lastAspect - aspect) < 0.05;
+    // One shoulder can be hidden by the other. The sign of dx distinguishes
+    // front from back and must survive the entire trip through profile.
+    if (Math.max(left.visibility, right.visibility) < 0.55 ||
+        (Math.min(left.visibility, right.visibility) < 0.12 && !recent &&
+          Math.max(points[23].visibility, points[24].visibility) < 0.45)) return;
 
-    // Camera projection matches object-cover. Metric depth prevents the shirt
-    // shrinking to a flat strip as one shoulder turns away from the lens.
-    const metric = world && world.length >= 25;
-    const depth = metric ? world : points;
-    const scale = metric ? projected / Math.max(0.18, Math.hypot(
-      depth[11].x - depth[12].x, depth[11].y - depth[12].y,
-    )) : width;
+    const metric = world && world.length >= 25 ? world : undefined;
+    const depth = metric ?? points;
+    const dz = depth[12].z - depth[11].z;
+    const across = metric ? Math.hypot(metric[11].x - metric[12].x, metric[11].y - metric[12].y)
+      : projected / width;
+    const length = Math.max(0.001, Math.hypot(across, dz));
+    const cosine = across / length;
+    const profile = 1 - THREE.MathUtils.smoothstep(
+      recent ? Math.min(cosine, projected / lastSpan) : cosine, 0.28, 0.72,
+    );
+    // At profile, dividing the projected width by cos(yaw) is ill-conditioned.
+    // Estimate scale from shoulder-to-hip distance, or hold it if hips are cropped.
+    const spine = Math.hypot(
+      (left.x + right.x - points[23].x - points[24].x) * width,
+      (left.y + right.y - points[23].y - points[24].y) * height,
+    ) * 0.5;
+    const hipsVisible = Math.max(points[23].visibility, points[24].visibility) > 0.5;
+    const reference = hipsVisible && spine > 0.09 ? spine * (0.38 / 0.52)
+      : recent ? lastSpan : Math.hypot(projected, (right.z - left.z) * width);
+    const stable = recent ? THREE.MathUtils.lerp(lastSpan, reference, 0.22) : reference;
+    const span = Math.max(projected, THREE.MathUtils.lerp(projected / Math.max(cosine, 0.28), stable, profile));
+    if (!Number.isFinite(span) || span < 0.065) return;
+    const sign = recent && Math.abs(dz) < 0.15 * length ? Math.sign(lastDepth) : Math.sign(dz);
+    const shoulderDepth = (sign || 1) * Math.sqrt(Math.max(0, span * span - projected * projected));
+    const scale = metric ? span / Math.max(0.18, length) : width;
     const midZ = (depth[11].z + depth[12].z) * 0.5;
     for (let i = 0; i < indices.length; ++i) {
       const id = indices[i], p = points[id];
-      const limit = projected * (i < 2 ? 0.72 : 1.1);
+      const limit = span * 1.1;
       pose[i * 4] = (p.x - 0.5) * width;
       pose[i * 4 + 1] = (0.5 - p.y) * height;
-      pose[i * 4 + 2] = THREE.MathUtils.clamp((midZ - depth[id].z) * scale, -limit, limit);
+      pose[i * 4 + 2] = i < 2 ? shoulderDepth * (0.5 - i)
+        : THREE.MathUtils.clamp((midZ - depth[id].z) * scale, -limit, limit);
       pose[i * 4 + 3] = p.visibility;
     }
     if (!pose.every(Number.isFinite)) return;
-    const span = Math.hypot(projected, pose[2] - pose[6]);
-    core.wearpack_observe(Math.abs(lastAspect - aspect) > 0.05 ? 1 : (time - last) / 1000);
+    core.wearpack_observe(recent ? (time - last) / 1000 : 1);
     last = time;
     lastAspect = aspect;
+    lastSpan = span;
+    lastDepth = shoulderDepth;
     if (sample.mask) occlusion.updateMask(sample.mask, time);
-    occlusion.updateJoints(points, aspect, width, height, span);
+    occlusion.updateJoints(points, aspect, width, height, span, shoulderDepth);
   }
 
   return {
     observe,
     occlusion,
     step(now: number, dt: number, size: number, offset: number) {
-      if (now - last > 360) return false;
+      if (now - last > (Math.abs(lastDepth) > lastSpan * 0.7 ? 500 : 360)) return false;
       core.wearpack_step(dt, size, offset);
       for (const stream of streams) stream.needsUpdate = true;
       occlusion.tick(now);
@@ -113,14 +139,17 @@ export async function loadWearpack(ar: boolean, signal: AbortSignal) {
   signal.throwIfAborted();
   const { scene: garment } = await new GLTFLoader().parseAsync(bytes, "/wp/");
   const parts: Part[] = [];
-  let label: THREE.Texture | null = null;
+  const lettering: THREE.Texture[] = [];
   garment.traverse((node) => {
     if (!(node instanceof THREE.Mesh)) return;
     const part = node as Part;
     parts.push(part);
     part.frustumCulled = false;
     const { material } = part;
-    if (material.name === "Embroidery | name") label = material.map;
+    // V4 stores the back lettering in the fabric map and the name separately.
+    if (material.map && (material.name === "Embroidery | name" || material.name === "Wearpack | cotton")) {
+      lettering.push(material.map);
+    }
     if (material.map) material.map.anisotropy = 4;
     if (material.name === "Embroidery | crest") {
       material.alphaTest = 0.35;
@@ -138,7 +167,7 @@ export async function loadWearpack(ar: boolean, signal: AbortSignal) {
     root,
     observe: rig?.observe,
     fit(now: number, dt: number, size: number, offset: number, mirror: boolean) {
-      if (label) {
+      for (const label of lettering) {
         label.repeat.x = mirror ? -1 : 1;
         label.offset.x = mirror ? 1 : 0;
       }

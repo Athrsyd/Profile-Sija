@@ -123,6 +123,17 @@ fn smoothstep(edge0: f32, edge1: f32, x: f32) -> f32 {
     t * t * (3.0 - 2.0 * t)
 }
 
+// Keep gravity upright when left/right reverse on screen. Near profile the
+// shoulder line can be a single pixel, so use the torso for roll instead.
+fn body_up(across: Vec3, spine: Vec3) -> Vec3 {
+    let roll = Vec3::new(-across.y * across.x.signum(), across.x.abs(), 0.);
+    let torso = Vec3::new(spine.x, spine.y, 0.).normalized_or(UP);
+    let trust_roll = smoothstep(0.16, 0.60, across.x.abs() / across.len().max(0.01));
+    torso
+        .lerp(roll.normalized_or(UP), trust_roll)
+        .normalized_or(UP)
+}
+
 #[derive(Clone, Copy, Default)]
 #[repr(C)]
 pub struct Vertex {
@@ -181,7 +192,6 @@ impl Rig {
         let mut points = self.input.map(|v| v.p);
         let dx = points[0].sub(points[1]);
         let span = dx.len().max(0.01);
-        let up = Vec3::new(-dx.y, dx.x, 0.).normalized_or(UP);
         let across = dx.scale(1.0 / span);
         let origin = points[0].lerp(points[1], 0.5);
         let hip_trust = smoothstep(
@@ -189,6 +199,8 @@ impl Rig {
             0.82,
             self.input[4].visibility.min(self.input[5].visibility),
         );
+        let spine = origin.sub(points[4].lerp(points[5], 0.5));
+        let up = body_up(dx, UP.scale(span).lerp(spine, hip_trust));
         for i in 0..2 {
             let side = if i == 0 { 1.0 } else { -1.0 };
             let elbow = points[i]
@@ -243,7 +255,7 @@ impl Rig {
         let center = ls.lerp(rs, 0.5);
         let hips = lh.lerp(rh, 0.5);
         let spine = center.sub(hips);
-        let up = Vec3::new(-shoulders.y, shoulders.x, 0.).normalized_or(UP);
+        let up = body_up(shoulders, spine);
         let upper = Mat3::orthonormal_from_xy(shoulders, up);
         let belt = lh.sub(rh);
         let lower = Mat3::orthonormal_from_xy(

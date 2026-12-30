@@ -13,6 +13,9 @@ export function createOcclusion() {
     stage: { value: 1 },
     cover: { value: new THREE.Vector2(1, 1) },
     shoulders: { value: new THREE.Vector4() },
+    facing: { value: 1 },
+    nearArm: { value: new THREE.Vector4() },
+    nearWeight: { value: 0 },
     arms: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) },
     span: { value: 0 },
   };
@@ -38,7 +41,8 @@ export function createOcclusion() {
       uniform sampler2D mask;
       uniform float stage, span, maskAge;
       uniform vec2 cover;
-      uniform vec4 shoulders;
+      uniform vec4 shoulders, nearArm;
+      uniform float facing, nearWeight;
       uniform vec3 arms[6];
 
       // The third component is visibility weighted by depth in front of the shirt.
@@ -66,15 +70,23 @@ export function createOcclusion() {
         float x = abs(dot(local, shoulders.zw));
         float y = dot(local, up);
         // Expose the real neck through the V even if no segmentation is available.
-        float neck = (1. - smoothstep(0.135, 0.166, x)) *
+        float neck = smoothstep(0.08, 0.62, facing) * (1. - smoothstep(0.135, 0.166, x)) *
           smoothstep(-0.045, -0.020, y - x*0.83);
         float head = max(classes.r, classes.g * neck);
         float armsMask = armsAt(p, 0.075);
+        // In profile the exposed upper arm can cross the side seam before
+        // the forearm does. Keep the sleeve itself intact above the cuff.
+        vec2 axis = nearArm.zw - nearArm.xy;
+        float along = clamp(dot(p - nearArm.xy, axis) / max(dot(axis,axis), 0.00001), 0., 1.);
+        float dist = length(p - nearArm.xy - along*axis) / span;
+        float exposed = nearWeight * smoothstep(0.70, 0.85, along);
+        armsMask = max(armsMask, exposed * (1. - smoothstep(0.11, 0.16, dist)));
         float real = max(head, classes.g * armsMask);
         float approx = max(neck, armsAt(p, 0.0));
         float cut = mix(approx, real, fresh);
         float contact = armsAt(p + vec2(-0.008,0.020)*span, 0.012);
-        float shade = 0.14 * contact * (1.-cut);
+        float edge = fresh * exposed * (1. - smoothstep(0.08, 0.15, dist));
+        float shade = 0.14 * max(contact, edge) * (1.-cut);
         gl_FragColor = vec4(vec3(cut+shade), cut);
       }
     `,
@@ -94,12 +106,15 @@ export function createOcclusion() {
   return {
     quad,
     updateMask,
-    updateJoints(points: Landmark[], aspect: number, width: number, height: number, span: number) {
+    updateJoints(points: Landmark[], aspect: number, width: number, height: number, span: number, depthDelta: number) {
       const a = points[11], b = points[12];
       const dx = (a.x - b.x) * width, dy = (b.y - a.y) * height;
-      const len = Math.max(Math.hypot(dx, dy), 0.001);
+      const facing = dx / span;
+      const roll = Math.atan2(dy * Math.sign(dx), Math.abs(dx)) *
+        THREE.MathUtils.smoothstep(Math.abs(facing), 0.16, 0.60);
+      uniforms.facing.value = facing;
       uniforms.shoulders.value.set(
-        (a.x + b.x - 1) * 0.5 * width, (1 - a.y - b.y) * 0.5 * height, dx / len, dy / len,
+        (a.x + b.x - 1) * 0.5 * width, (1 - a.y - b.y) * 0.5 * height, Math.cos(roll), Math.sin(roll),
       );
       uniforms.stage.value = aspect;
       uniforms.cover.value.set(width, height);
@@ -109,10 +124,21 @@ export function createOcclusion() {
         const index = points[19 + side], pinky = points[17 + side];
         const front = ((a.z + b.z) * 0.5 - wrist.z) * width / span;
         const present = THREE.MathUtils.smoothstep(wrist.visibility, 0.35, 0.75);
+        const near = (side === 0 ? depthDelta : -depthDelta) / span;
+        const elbowFront = ((a.z + b.z) * 0.5 - elbow.z) * width / span;
+        const elbowWeight = elbow.visibility * THREE.MathUtils.smoothstep(elbowFront, 0.02, 0.20);
+        if (side === (depthDelta >= 0 ? 0 : 1)) {
+          const shoulder = points[11 + side];
+          uniforms.nearArm.value.set(
+            (shoulder.x - 0.5) * width, (0.5 - shoulder.y) * height,
+            (elbow.x - 0.5) * width, (0.5 - elbow.y) * height,
+          );
+          uniforms.nearWeight.value = elbowWeight * THREE.MathUtils.smoothstep(near, 0.45, 0.90);
+        }
         const depth = present * THREE.MathUtils.smoothstep(front, -0.03, 0.14);
         const i = side * 3;
         uniforms.arms.value[i].set(
-          (elbow.x - 0.5) * width, (0.5 - elbow.y) * height, depth * elbow.visibility,
+          (elbow.x - 0.5) * width, (0.5 - elbow.y) * height, Math.max(depth * elbow.visibility, elbowWeight),
         );
         uniforms.arms.value[i + 1].set((wrist.x - 0.5) * width, (0.5 - wrist.y) * height, depth);
         uniforms.arms.value[i + 2].set(
