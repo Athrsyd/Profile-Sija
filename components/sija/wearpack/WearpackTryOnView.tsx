@@ -20,86 +20,40 @@ import {
   Scan,
   SwitchCamera,
 } from "lucide-react";
-import { createSijaWearpackRig, type WearpackRig } from "./wearpackModel";
+import { loadWearpack, studioLights } from "./wearpackModel";
+import { trackVideo } from "./trackVideo";
+import type { Landmark } from "./vision";
 
 type ViewMode = "ar" | "studio";
 type ArStatus = "idle" | "loading-camera" | "loading-ai" | "searching" | "tracking" | "error";
 type SizeKey = "S" | "M" | "L" | "XL";
 
 const SIZE_SCALES: Record<SizeKey, number> = {
-  S: 0.92,
-  M: 1.04,
-  L: 1.16,
-  XL: 1.28,
+  S: 0.94,
+  M: 1,
+  L: 1.07,
+  XL: 1.14,
 };
-
-const MEDIAPIPE_WASM_URLS = [
-  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm",
-  "https://unpkg.com/@mediapipe/tasks-vision@1.3.0/wasm",
-];
-
-const POSE_MODEL_URL =
-  "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
-
-interface PoseLandmark {
-  x: number;
-  y: number;
-  z: number;
-  visibility?: number;
-}
-
-interface PoseLandmarkerInstance {
-  detectForVideo: (
-    video: HTMLVideoElement,
-    timestampMs: number,
-  ) => {
-    landmarks?: PoseLandmark[][];
-    worldLandmarks?: PoseLandmark[][];
-  };
-  close: () => void;
-}
 
 function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value));
 }
 
-function lerp(a: number, b: number, t: number) {
-  return a + (b - a) * t;
-}
-
-function lerpAngle(a: number, b: number, t: number) {
-  let diff = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI;
-  if (diff < -Math.PI) diff += Math.PI * 2;
-  return a + diff * t;
-}
-
-/**
- * Maps a normalized MediaPipe video landmark (0..1) into stage-normalized coordinates (0..1)
- * matching CSS `object-cover` cropping identically.
- */
-function mapVideoToStage(
-  nx: number,
-  ny: number,
-  videoW: number,
-  videoH: number,
-  stageW: number,
-  stageH: number,
-) {
-  const videoAspect = videoW / Math.max(1, videoH);
-  const stageAspect = stageW / Math.max(1, stageH);
-
-  let sx = nx;
-  let sy = ny;
-
-  if (videoAspect > stageAspect) {
-    const scaleX = videoAspect / stageAspect;
-    sx = (nx - 0.5) * scaleX + 0.5;
-  } else {
-    const scaleY = stageAspect / videoAspect;
-    sy = (ny - 0.5) * scaleY + 0.5;
+function drawSkeleton(canvas: HTMLCanvasElement, points: Landmark[], aspect: number) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx || !Number.isFinite(aspect)) return;
+  const { width: w, height: h } = canvas;
+  const width = Math.max(w, h * aspect), height = width / aspect;
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = "#42f5d4";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (const [a, b] of [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24]]) {
+    if (points[a].visibility < 0.4 || points[b].visibility < 0.4) continue;
+    ctx.moveTo(w / 2 + (points[a].x - 0.5) * width, h / 2 + (points[a].y - 0.5) * height);
+    ctx.lineTo(w / 2 + (points[b].x - 0.5) * width, h / 2 + (points[b].y - 0.5) * height);
   }
-
-  return { x: sx, y: sy };
+  ctx.stroke();
 }
 
 export default function WearpackTryOnView() {
@@ -117,12 +71,13 @@ export default function WearpackTryOnView() {
   const [retryToken, setRetryToken] = useState<number>(0);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const initialView = useRef(true);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const webglCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const skeletonCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  // Refs synced with React state for zero-restart 60fps animation loop access
-  const modeRef = useRef<ViewMode>(mode);
+  // Changing fit controls does not restart the camera.
+  const mirrorRef = useRef(isMirrored);
   const sizeScaleRef = useRef<number>(SIZE_SCALES[sizeKey]);
   const yOffsetRef = useRef<number>(yOffset);
   const showSkeletonRef = useRef<boolean>(showSkeleton);
@@ -141,26 +96,9 @@ export default function WearpackTryOnView() {
     targetRotX: 0.06,
   });
 
-  // Smoothed MediaPipe AR pose state
-  const smoothPoseRef = useRef({
-    initialized: false,
-    visible: false,
-    lostFrames: 0,
-    x: 0,
-    y: 0,
-    scaleX: 1,
-    scaleY: 1,
-    scaleZ: 1,
-    rotX: 0,
-    rotY: 0,
-    rotZ: 0,
-    leftArmZ: 0.34,
-    rightArmZ: -0.34,
-  });
-
   useEffect(() => {
-    modeRef.current = mode;
-  }, [mode]);
+    mirrorRef.current = isMirrored;
+  }, [isMirrored]);
 
   useEffect(() => {
     sizeScaleRef.current = SIZE_SCALES[sizeKey];
@@ -189,472 +127,195 @@ export default function WearpackTryOnView() {
     }
   }, []);
 
-  // Main Three.js HD Scene + MediaPipe PoseLandmarker lifecycle
   useEffect(() => {
     const stage = stageRef.current;
     const canvas = webglCanvasRef.current;
-    const videoNode = videoRef.current;
-    if (!stage || !canvas) return;
-
-    let cancelled = false;
-    let rafId = 0;
-    let mediaStream: MediaStream | null = null;
-    let landmarker: PoseLandmarkerInstance | null = null;
-    let lastVideoTime = -1;
-
-    // 1. Setup Three.js HD Renderer
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      alpha: true,
-      antialias: true,
-      powerPreference: "high-performance",
-      preserveDrawingBuffer: true,
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
-
+    const video = videoRef.current;
+    const overlay = skeletonCanvasRef.current;
+    if (!stage || !canvas || !video || !overlay) return;
+    const ar = mode === "ar";
+    const controller = new AbortController();
+    const { signal } = controller;
     const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0.01, 20);
+    camera.position.z = 5;
+    const light = studioLights(scene, ar);
+    let renderer: THREE.WebGLRenderer | undefined;
+    let model: Awaited<ReturnType<typeof loadWearpack>> | undefined;
+    let stream: MediaStream | undefined;
+    let sample: ((time: number) => void) | undefined;
+    let latest: Landmark[] | undefined;
+    let aspect = 1;
+    let raf = 0;
+    let previous = 0;
+    let lastZoom = 0;
+    let wasVisible = false;
+    let ready = false;
+    const orbit = orbitRef.current;
 
-    // Camera positioned at z = 4.2 with natural 38° FOV for minimal lens distortion
-    const cameraZ = 4.2;
-    const fovDeg = 38;
-    const camera = new THREE.PerspectiveCamera(fovDeg, 16 / 9, 0.1, 30);
-    camera.position.set(0, 0, cameraZ);
-
-    // 3-Point Studio + Natural Cloth Lighting
-    const hemiLight = new THREE.HemisphereLight(0xf6f9ff, 0x263556, 1.35);
-    scene.add(hemiLight);
-
-    const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.65);
-    keyLight.position.set(2.4, 3.2, 4.2);
-    scene.add(keyLight);
-
-    const fillLight = new THREE.DirectionalLight(0xcfe2ff, 0.85);
-    fillLight.position.set(-3.0, 1.2, 2.8);
-    scene.add(fillLight);
-
-    const rimLight = new THREE.DirectionalLight(0xffb794, 0.7);
-    rimLight.position.set(0, 2.2, -3.5);
-    scene.add(rimLight);
-
-    // Build HD 3D SIJA Wearpack Rig
-    const rig: WearpackRig = createSijaWearpackRig();
-    scene.add(rig.root);
-
-    // Sync canvas & camera frustum with stage container dimensions
-    const handleResize = () => {
-      const rect = stage.getBoundingClientRect();
-      const w = Math.max(1, Math.round(rect.width));
-      const h = Math.max(1, Math.round(rect.height));
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
+    const resize = () => {
+      const w = stage.clientWidth, h = stage.clientHeight;
+      if (!w || !h || !renderer) return;
+      aspect = w / h;
+      lastZoom = 0;
+      camera.left = -aspect / 2;
+      camera.right = aspect / 2;
       camera.updateProjectionMatrix();
-
-      if (skeletonCanvasRef.current) {
-        skeletonCanvasRef.current.width = w;
-        skeletonCanvasRef.current.height = h;
-      }
+      const pixels = ar ? 1050000 : 1900000;
+      const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(pixels / (w * h)));
+      renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false);
+      overlay.width = canvas.width;
+      overlay.height = canvas.height;
     };
-    handleResize();
-    const resizeObserver = new ResizeObserver(handleResize);
-    resizeObserver.observe(stage);
+    const observer = new ResizeObserver(resize);
 
-    // 2. Initialize Webcam + MediaPipe PoseLandmarker when in AR mode
-    const initArPipeline = async () => {
-      if (modeRef.current !== "ar") return;
-      setErrorMessage(null);
-      updateArStatus("loading-camera");
-      smoothPoseRef.current.initialized = false;
-      smoothPoseRef.current.visible = false;
-      smoothPoseRef.current.lostFrames = 0;
+    const dispose = () => {
+      if (signal.aborted) return;
+      controller.abort();
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      stream?.getTracks().forEach((track) => track.stop());
+      if (video.srcObject === stream) video.srcObject = null;
+      model?.dispose();
+      // Discard custom mask blending before reusing the canvas in another mode.
+      renderer?.resetState();
+      renderer?.clear();
+      renderer?.dispose();
+      overlay.getContext("2d")?.clearRect(0, 0, overlay.width, overlay.height);
+    };
 
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setErrorMessage(
-          "Browser ini belum mendukung akses kamera (pastikan berjalan di HTTPS atau localhost).",
+    const fail = (message: string) => {
+      if (signal.aborted) return;
+      dispose();
+      setErrorMessage(message);
+      updateArStatus("error");
+    };
+
+    const render = (now: number) => {
+      if (signal.aborted || !renderer || !model) return;
+      raf = requestAnimationFrame(render);
+      if (document.hidden) return;
+      // Don't run mesh deformation at 90/120 Hz on high-refresh phones.
+      if (now - previous < 15) return;
+      const dt = Math.min((now - previous) / 1000, 0.06);
+      previous = now;
+      if (ar) {
+        sample?.(now);
+        if (!ready || signal.aborted) return;
+        const visible = model.fit(
+          now, dt, sizeScaleRef.current, yOffsetRef.current, mirrorRef.current,
         );
-        updateArStatus("error");
-        return;
-      }
-
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: false,
-          video: {
-            facingMode,
-            width: { ideal: 1280 },
-            height: { ideal: 720 },
-          },
-        });
-
-        if (cancelled) {
-          stream.getTracks().forEach((track) => track.stop());
+        updateArStatus(visible ? "tracking" : "searching");
+        if (!visible) {
+          if (wasVisible) {
+            renderer.clear();
+            overlay.getContext("2d")?.clearRect(0, 0, overlay.width, overlay.height);
+          }
+          wasVisible = false;
           return;
         }
-        mediaStream = stream;
-
-        const videoEl = videoRef.current;
-        if (videoEl) {
-          videoEl.srcObject = stream;
-          await videoEl.play();
+        wasVisible = true;
+        if (showSkeletonRef.current && latest) {
+          drawSkeleton(overlay, latest, video.videoWidth / video.videoHeight);
         }
-      } catch (err) {
-        if (cancelled) return;
-        const msg =
-          err instanceof DOMException && err.name === "NotAllowedError"
-            ? "Izin kamera ditolak. Aktifkan izin kamera di browser atau gunakan mode Lihat 3D 360°."
-            : "Kamera tidak ditemukan atau sedang dipakai aplikasi lain. Kamu tetap bisa mencoba mode Lihat 3D 360°.";
-        setErrorMessage(msg);
-        updateArStatus("error");
-        return;
+        light(video, now);
+      } else {
+        if (!autoRotateRef.current && lastZoom === studioZoomRef.current &&
+            Math.abs(orbit.targetRotY - orbit.rotY) < 0.0001 &&
+            Math.abs(orbit.targetRotX - orbit.rotX) < 0.0001) return;
+        lastZoom = studioZoomRef.current;
+        if (autoRotateRef.current && !orbit.dragging) orbit.targetRotY += dt * 0.42;
+        const t = 1 - Math.exp(-dt * 12);
+        orbit.rotY += (orbit.targetRotY - orbit.rotY) * t;
+        orbit.rotX += (orbit.targetRotX - orbit.rotX) * t;
+        model.root.rotation.set(orbit.rotX, orbit.rotY, 0, "XYZ");
+        const scale = Math.min(1.11, aspect * 1.01) * lastZoom;
+        model.root.scale.setScalar(scale);
+        stage.style.setProperty("--hem", `${50 - 36 * scale}%`);
       }
-
-      if (cancelled) return;
-      updateArStatus("loading-ai");
-
-      try {
-        const visionMod = await import("@mediapipe/tasks-vision");
-        const { FilesetResolver, PoseLandmarker } = visionMod;
-
-        let wasmFileset = null;
-        for (const wasmBase of MEDIAPIPE_WASM_URLS) {
-          try {
-            wasmFileset = await FilesetResolver.forVisionTasks(wasmBase);
-            break;
-          } catch {
-            // Try fallback CDN
-          }
-        }
-        if (!wasmFileset) {
-          throw new Error("Gagal memuat runtime WebAssembly MediaPipe.");
-        }
-
-        try {
-          landmarker = (await PoseLandmarker.createFromOptions(wasmFileset, {
-            baseOptions: {
-              modelAssetPath: POSE_MODEL_URL,
-              delegate: "GPU",
-            },
-            runningMode: "VIDEO",
-            numPoses: 1,
-            minPoseDetectionConfidence: 0.45,
-            minPosePresenceConfidence: 0.45,
-            minTrackingConfidence: 0.45,
-          })) as unknown as PoseLandmarkerInstance;
-        } catch {
-          // Graceful fallback to CPU delegate if WebGL GPU delegate isn't supported
-          landmarker = (await PoseLandmarker.createFromOptions(wasmFileset, {
-            baseOptions: {
-              modelAssetPath: POSE_MODEL_URL,
-              delegate: "CPU",
-            },
-            runningMode: "VIDEO",
-            numPoses: 1,
-            minPoseDetectionConfidence: 0.45,
-            minPosePresenceConfidence: 0.45,
-            minTrackingConfidence: 0.45,
-          })) as unknown as PoseLandmarkerInstance;
-        }
-
-        if (cancelled) {
-          landmarker?.close();
-          landmarker = null;
-          return;
-        }
-
-        updateArStatus("searching");
-      } catch (err) {
-        if (cancelled) return;
-        console.warn("MediaPipe init failed:", err);
-        setErrorMessage(
-          "Gagal memuat model MediaPipe Pose. Periksa koneksi internet lalu coba lagi, atau buka mode Lihat 3D 360°.",
-        );
-        updateArStatus("error");
-      }
-    };
-
-    if (mode === "ar") {
-      void initArPipeline();
-    }
-
-    // 3. Draw optional MediaPipe upper-body skeleton overlay
-    const drawSkeleton = (
-      landmarks: PoseLandmark[] | null,
-      videoW: number,
-      videoH: number,
-      stageW: number,
-      stageH: number,
-    ) => {
-      const skelCanvas = skeletonCanvasRef.current;
-      if (!skelCanvas) return;
-      const ctx = skelCanvas.getContext("2d");
-      if (!ctx) return;
-
-      ctx.clearRect(0, 0, skelCanvas.width, skelCanvas.height);
-      if (!showSkeletonRef.current || !landmarks) return;
-
-      const connections: [number, number][] = [
-        [11, 12],
-        [11, 13],
-        [13, 15],
-        [12, 14],
-        [14, 16],
-        [11, 23],
-        [12, 24],
-        [23, 24],
-      ];
-
-      ctx.strokeStyle = "#FF542E";
-      ctx.lineWidth = 3;
-      ctx.lineCap = "round";
-
-      connections.forEach(([aIdx, bIdx]) => {
-        const a = landmarks[aIdx];
-        const b = landmarks[bIdx];
-        if (!a || !b || (a.visibility ?? 1) < 0.35 || (b.visibility ?? 1) < 0.35) return;
-        const pa = mapVideoToStage(a.x, a.y, videoW, videoH, stageW, stageH);
-        const pb = mapVideoToStage(b.x, b.y, videoW, videoH, stageW, stageH);
-        ctx.beginPath();
-        ctx.moveTo(pa.x * stageW, pa.y * stageH);
-        ctx.lineTo(pb.x * stageW, pb.y * stageH);
-        ctx.stroke();
-      });
-
-      [11, 12, 13, 14, 23, 24].forEach((idx) => {
-        const lm = landmarks[idx];
-        if (!lm || (lm.visibility ?? 1) < 0.35) return;
-        const p = mapVideoToStage(lm.x, lm.y, videoW, videoH, stageW, stageH);
-        ctx.fillStyle = "#FFFFFF";
-        ctx.strokeStyle = "#051329";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(p.x * stageW, p.y * stageH, 5.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      });
-    };
-
-    // 4. Main 60fps render & tracking loop
-    let prevTime = performance.now();
-
-    const animate = (now: number) => {
-      if (cancelled) return;
-      rafId = window.requestAnimationFrame(animate);
-      const dt = Math.min(0.05, (now - prevTime) / 1000);
-      prevTime = now;
-
-      const stageRect = stage.getBoundingClientRect();
-      const stageW = Math.max(1, stageRect.width);
-      const stageH = Math.max(1, stageRect.height);
-
-      if (modeRef.current === "studio") {
-        // Clear skeleton in studio mode
-        drawSkeleton(null, 1, 1, stageW, stageH);
-
-        // Smooth turntable orbit in 360° Studio mode
-        const orbit = orbitRef.current;
-        if (!orbit.dragging && autoRotateRef.current) {
-          orbit.targetRotY += dt * 0.55;
-        }
-        orbit.rotY = lerp(orbit.rotY, orbit.targetRotY, 0.14);
-        orbit.rotX = lerp(orbit.rotX, orbit.targetRotX, 0.14);
-
-        const zoomScale = 1.42 * studioZoomRef.current;
-        rig.root.visible = true;
-        rig.root.position.set(0, 0.58 * zoomScale, 0);
-        rig.root.scale.set(zoomScale, zoomScale, zoomScale);
-        rig.root.rotation.set(orbit.rotX, orbit.rotY, 0);
-        rig.leftSleevePivot.rotation.set(0.05, 0, 0.32);
-        rig.rightSleevePivot.rotation.set(0.05, 0, -0.32);
-
-        renderer.render(scene, camera);
-        return;
-      }
-
-      // AR MediaPipe Mode
-      const videoEl = videoRef.current;
-      const smooth = smoothPoseRef.current;
-
-      if (
-        landmarker &&
-        videoEl &&
-        videoEl.readyState >= 2 &&
-        videoEl.videoWidth > 0 &&
-        videoEl.currentTime !== lastVideoTime
-      ) {
-        lastVideoTime = videoEl.currentTime;
-        const result = landmarker.detectForVideo(videoEl, now);
-        const landmarks = result.landmarks?.[0];
-        const worldLandmarks = result.worldLandmarks?.[0];
-
-        drawSkeleton(landmarks ?? null, videoEl.videoWidth, videoEl.videoHeight, stageW, stageH);
-
-        const leftShoulder = landmarks?.[11];
-        const rightShoulder = landmarks?.[12];
-        const hasShoulders =
-          Boolean(leftShoulder && rightShoulder) &&
-          (leftShoulder?.visibility ?? 1) > 0.38 &&
-          (rightShoulder?.visibility ?? 1) > 0.38;
-
-        if (hasShoulders && leftShoulder && rightShoulder) {
-          smooth.lostFrames = 0;
-          smooth.visible = true;
-          updateArStatus("tracking");
-
-          const vw = videoEl.videoWidth;
-          const vh = videoEl.videoHeight;
-
-          // Compute exact Three.js frustum dimensions at z = 0
-          const frustumHeight = 2 * cameraZ * Math.tan((fovDeg * Math.PI) / 360);
-          const frustumWidth = frustumHeight * (stageW / stageH);
-
-          const toWorld = (lm: PoseLandmark) => {
-            const st = mapVideoToStage(lm.x, lm.y, vw, vh, stageW, stageH);
-            return new THREE.Vector2(
-              (st.x - 0.5) * frustumWidth,
-              (0.5 - st.y) * frustumHeight,
-            );
-          };
-
-          const pL = toWorld(leftShoulder);
-          const pR = toWorld(rightShoulder);
-
-          // Mid-shoulder anchor in Three.js world units
-          const midX = (pL.x + pR.x) * 0.5;
-          const midY = (pL.y + pR.y) * 0.5;
-
-          const shoulderDist = Math.max(0.18, pL.distanceTo(pR));
-          const userScale = sizeScaleRef.current;
-
-          // Wearpack rig local shoulder span is ~0.96 -> multiply slightly so fabric drapes over shoulders naturally
-          const targetScaleX = shoulderDist * 1.24 * userScale;
-
-          // Estimate vertical torso scale using hips when visible in frame, with smart proportional fallback
-          const leftHip = landmarks?.[23];
-          const rightHip = landmarks?.[24];
-          let targetScaleY = targetScaleX * 1.02;
-          if (
-            leftHip &&
-            rightHip &&
-            (leftHip.visibility ?? 0) > 0.45 &&
-            (rightHip.visibility ?? 0) > 0.45 &&
-            leftHip.y < 0.96 &&
-            rightHip.y < 0.96
-          ) {
-            const hL = toWorld(leftHip);
-            const hR = toWorld(rightHip);
-            const hipMid = new THREE.Vector2((hL.x + hR.x) * 0.5, (hL.y + hR.y) * 0.5);
-            const torsoLen = Math.hypot(midX - hipMid.x, midY - hipMid.y);
-            const measuredScaleY = clamp(torsoLen / 1.04, targetScaleX * 0.85, targetScaleX * 1.25);
-            targetScaleY = lerp(targetScaleX * 1.02, measuredScaleY, 0.65);
-          }
-
-          const targetScaleZ = targetScaleX * 0.96;
-
-          // Shoulder roll angle (unmirrored frame: pR is viewer-left -X, pL is viewer-right +X)
-          const rawRoll = Math.atan2(pL.y - pR.y, pL.x - pR.x);
-          const targetRotZ = clamp(rawRoll, -0.65, 0.65);
-
-          // 3D Yaw & Pitch from MediaPipe metric worldLandmarks
-          let targetRotY = 0;
-          let targetRotX = 0;
-          if (worldLandmarks?.[11] && worldLandmarks?.[12]) {
-            const wl = worldLandmarks[11];
-            const wr = worldLandmarks[12];
-            const dz = wl.z - wr.z;
-            const dx = Math.max(0.12, Math.hypot(wl.x - wr.x, wl.y - wr.y));
-            targetRotY = clamp(Math.atan2(-dz, dx) * 0.9, -0.75, 0.75);
-
-            if (worldLandmarks[23] && worldLandmarks[24]) {
-              const sZ = (wl.z + wr.z) * 0.5;
-              const hZ = (worldLandmarks[23].z + worldLandmarks[24].z) * 0.5;
-              targetRotX = clamp((hZ - sZ) * 0.55, -0.35, 0.35);
-            }
-          }
-
-          // Articulated Left & Right 3D Sleeve Tracking from Elbow Landmarks
-          let targetLeftArmZ = 0.32;
-          let targetRightArmZ = -0.32;
-          const leftElbow = landmarks?.[13];
-          const rightElbow = landmarks?.[14];
-
-          if (leftElbow && (leftElbow.visibility ?? 0) > 0.35) {
-            const eL = toWorld(leftElbow);
-            const dx = eL.x - pL.x;
-            const dy = eL.y - pL.y;
-            // Straight down is (0, -1); swinging outward to +X gives positive Z rotation
-            const armAngle = Math.atan2(dx, -dy) - targetRotZ;
-            targetLeftArmZ = clamp(armAngle, -0.35, 1.35);
-          }
-
-          if (rightElbow && (rightElbow.visibility ?? 0) > 0.35) {
-            const eR = toWorld(rightElbow);
-            const dx = eR.x - pR.x;
-            const dy = eR.y - pR.y;
-            // Straight down is (0, -1); swinging outward to -X gives negative Z rotation
-            const armAngle = Math.atan2(dx, -dy) - targetRotZ;
-            targetRightArmZ = clamp(armAngle, -1.35, 0.35);
-          }
-
-          // Position slightly above shoulder line so collar hugs base of neck cleanly
-          const targetY = midY + (0.04 + yOffsetRef.current) * targetScaleY;
-
-          const alpha = smooth.initialized ? 0.3 : 1;
-          smooth.initialized = true;
-          smooth.x = lerp(smooth.x, midX, alpha);
-          smooth.y = lerp(smooth.y, targetY, alpha);
-          smooth.scaleX = lerp(smooth.scaleX, targetScaleX, alpha);
-          smooth.scaleY = lerp(smooth.scaleY, targetScaleY, alpha);
-          smooth.scaleZ = lerp(smooth.scaleZ, targetScaleZ, alpha);
-          smooth.rotX = lerpAngle(smooth.rotX, targetRotX, alpha);
-          smooth.rotY = lerpAngle(smooth.rotY, targetRotY, alpha);
-          smooth.rotZ = lerpAngle(smooth.rotZ, targetRotZ, alpha);
-          smooth.leftArmZ = lerpAngle(smooth.leftArmZ, targetLeftArmZ, 0.25);
-          smooth.rightArmZ = lerpAngle(smooth.rightArmZ, targetRightArmZ, 0.25);
-        } else {
-          smooth.lostFrames += 1;
-          if (smooth.lostFrames > 14) {
-            smooth.visible = false;
-            smooth.initialized = false;
-            updateArStatus("searching");
-          }
-        }
-      }
-
-      rig.root.visible = smooth.visible;
-      if (smooth.visible) {
-        rig.root.position.set(smooth.x, smooth.y, 0);
-        rig.root.scale.set(smooth.scaleX, smooth.scaleY, smooth.scaleZ);
-        rig.root.rotation.set(smooth.rotX, smooth.rotY, smooth.rotZ);
-        rig.leftSleevePivot.rotation.set(0.05, 0, smooth.leftArmZ);
-        rig.rightSleevePivot.rotation.set(0.05, 0, smooth.rightArmZ);
-      }
-
       renderer.render(scene, camera);
     };
 
-    rafId = window.requestAnimationFrame(animate);
-
-    return () => {
-      cancelled = true;
-      window.cancelAnimationFrame(rafId);
-      resizeObserver.disconnect();
-      if (mediaStream) {
-        mediaStream.getTracks().forEach((track) => track.stop());
+    const openCamera = async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        fail("Kamera butuh HTTPS atau localhost. Kamu juga bisa melihat model di mode 360°.");
+        return;
       }
-      if (videoNode) {
-        videoNode.srcObject = null;
+      try {
+        const next = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: facingMode },
+            width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 },
+          },
+          audio: false,
+        });
+        if (signal.aborted) {
+          next.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        stream = next;
+        video.srcObject = next;
+        await video.play();
+        if (signal.aborted) return;
+        updateArStatus("loading-ai");
+        sample = trackVideo(video, signal, () => { ready = true; }, (pose) => {
+          latest = pose.landmarks;
+          model?.observe?.(pose, aspect, video.videoWidth / video.videoHeight);
+        }, () => fail("Pelacakan tubuh gagal dimuat. Periksa koneksi atau buka mode 360°."));
+        next.getVideoTracks()[0]?.addEventListener("ended", () => {
+          fail("Koneksi kamera terputus. Coba nyalakan lagi.");
+        }, { signal });
+      } catch (error) {
+        fail(error instanceof DOMException && error.name === "NotAllowedError"
+          ? "Izinkan akses kamera di pengaturan browser, lalu coba lagi."
+          : "Kamera tidak bisa dibuka. Tutup aplikasi kamera lain lalu coba lagi.");
       }
-      if (landmarker) {
-        landmarker.close();
-      }
-      rig.dispose();
-      renderer.dispose();
     };
+
+    const start = async () => {
+      if (signal.aborted) return;
+      // A link to the studio must never open a camera permission prompt.
+      if (initialView.current) {
+        initialView.current = false;
+        if (window.location.hash === "#studio") {
+          setMode("studio");
+          return;
+        }
+      }
+      updateArStatus(ar ? "loading-camera" : "idle");
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas, alpha: true, antialias: true, preserveDrawingBuffer: true,
+        });
+        renderer.setClearColor(0x000000, 0);
+        canvas.addEventListener("webglcontextrestored", resize, { signal });
+        resize();
+        observer.observe(stage);
+      } catch {
+        fail("WebGL 2 tidak tersedia. Gunakan browser dengan akselerasi grafis aktif.");
+        return;
+      }
+      if (ar) void openCamera();
+      if (signal.aborted) return;
+      try {
+        model = await loadWearpack(ar, signal);
+        if (signal.aborted) {
+          model.dispose();
+          return;
+        }
+        scene.add(model.root);
+        raf = requestAnimationFrame(render);
+      } catch {
+        fail("Model 3D gagal dimuat. Periksa koneksi lalu coba lagi.");
+      }
+    };
+    // A cancelled Strict Mode mount must not request a second camera stream.
+    queueMicrotask(start);
+    return dispose;
   }, [facingMode, mode, retryToken, updateArStatus]);
 
   const switchMode = (next: ViewMode) => {
+    if (mode === next) return;
     setMode(next);
     setErrorMessage(null);
     updateArStatus(next === "ar" ? "loading-camera" : "idle");
@@ -686,7 +347,9 @@ export default function WearpackTryOnView() {
 
   const setStudioAngle = (rotY: number) => {
     setAutoRotate(false);
-    orbitRef.current.targetRotY = rotY;
+    const current = orbitRef.current.rotY;
+    const delta = rotY - current;
+    orbitRef.current.targetRotY = current + Math.atan2(Math.sin(delta), Math.cos(delta));
     orbitRef.current.targetRotX = 0.05;
   };
 
@@ -853,7 +516,7 @@ export default function WearpackTryOnView() {
           onPointerCancel={handlePointerUp}
           className={`relative min-h-[380px] flex-1 overflow-hidden sm:min-h-[480px] ${
             mode === "studio"
-              ? "cursor-grab bg-surface-ice active:cursor-grabbing"
+              ? "touch-none cursor-grab bg-surface-ice active:cursor-grabbing"
               : "bg-ink-navy"
           }`}
         >
@@ -871,9 +534,10 @@ export default function WearpackTryOnView() {
           {mode === "studio" && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-7 flex justify-center"
+              className="pointer-events-none absolute inset-x-0 flex justify-center"
+              style={{ bottom: "var(--hem, 8%)", transform: "translateY(85%)" }}
             >
-              <div className="h-7 w-56 rounded-full bg-ink-navy/15" />
+              <div className="h-6 w-56 rounded-[50%] bg-ink-navy/20 blur-md" />
             </div>
           )}
 
@@ -881,7 +545,7 @@ export default function WearpackTryOnView() {
           <canvas
             ref={skeletonCanvasRef}
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 h-full w-full ${
+            className={`pointer-events-none absolute inset-0 z-[1] h-full w-full ${
               mode === "ar" && showSkeleton ? "block" : "hidden"
             } ${isMirrored ? "-scale-x-100" : ""}`}
           />
@@ -965,14 +629,14 @@ export default function WearpackTryOnView() {
           )}
 
           {/* Camera / MediaPipe Error Fallback Overlay */}
-          {mode === "ar" && arStatus === "error" && (
+          {arStatus === "error" && (
             <div className="absolute inset-0 z-20 flex items-center justify-center bg-ink-navy/90 p-6">
               <div className="brutal-border brutal-shadow-md max-w-md rounded-2xl bg-surface-white p-6 text-center">
                 <div className="brutal-border-thin mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand-peach text-ink-navy">
                   <Camera className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <h4 className="mt-4 text-lg font-black tracking-tight text-ink-navy">
-                  Kamera AR Belum Aktif
+                  {mode === "ar" ? "Kamera AR Belum Aktif" : "Model 3D Belum Aktif"}
                 </h4>
                 <p className="mt-2 text-xs leading-relaxed text-text-muted sm:text-sm">
                   {errorMessage}
@@ -988,6 +652,7 @@ export default function WearpackTryOnView() {
                   </button>
                   <button
                     type="button"
+                    hidden={mode === "studio"}
                     onClick={() => switchMode("studio")}
                     className="brutal-border-thin brutal-shadow-xs brutal-interactive brutal-focus inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-brand-orange px-4 py-2 text-xs font-extrabold text-surface-white"
                   >

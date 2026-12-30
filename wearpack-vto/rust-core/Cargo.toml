@@ -1,0 +1,15 @@
+[package]
+name = "wearpack_core"
+version = "0.1.0"
+edition = "2021"
+description = "Real-time pose fitting of the SMKN26 Blender mesh for WebAssembly"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
