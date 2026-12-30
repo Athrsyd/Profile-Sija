@@ -347,7 +347,7 @@ export function createWearpackAtlas(
     bumpMap.needsUpdate = true;
     onLogoUpdated?.();
   };
-  logoImg.src = '/assets/smkn26-logo.jpg';
+  logoImg.src = '/wp/smkn26-logo.jpg';
 
   return {
     albedoMap,

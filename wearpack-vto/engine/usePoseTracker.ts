@@ -1,6 +1,8 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
 import type { NormalizedLandmark, PoseLandmarker } from '@mediapipe/tasks-vision';
-import type { ClothSimParams, UpperBodyPose, Vec3Tuple } from '../types/vto';
+import type { ClothSimParams, UpperBodyPose, Vec3Tuple } from './vto';
 
 export const DEFAULT_POSE: UpperBodyPose = {
   leftShoulder: { x: 0.21, y: 0.25, z: 0.0 },
@@ -286,7 +288,7 @@ export function usePoseTracker(
         const vision = await import('@mediapipe/tasks-vision');
 
         const wasmBases = [
-          '/mediapipe-wasm',
+          
           'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm',
         ];
         let fileset: Awaited<ReturnType<typeof vision.FilesetResolver.forVisionTasks>> | null = null;

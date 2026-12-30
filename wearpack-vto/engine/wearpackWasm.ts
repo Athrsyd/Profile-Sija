@@ -1,4 +1,4 @@
-import type { UpperBodyPose } from '../types/vto';
+import type { UpperBodyPose } from './vto';
 
 interface WearpackWasmExports {
   memory: WebAssembly.Memory;
@@ -42,7 +42,7 @@ export class WearpackWasmBridge {
     this.refreshViews();
   }
 
-  static async load(wasmUrl = '/wasm/wearpack_core.wasm'): Promise<WearpackWasmBridge> {
+  static async load(wasmUrl = '/wp/wearpack_core.wasm'): Promise<WearpackWasmBridge> {
     const response = await fetch(wasmUrl);
     if (!response.ok) {
       throw new Error(`Gagal memuat WASM (${response.status}): ${wasmUrl}`);
