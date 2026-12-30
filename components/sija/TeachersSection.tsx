@@ -137,16 +137,8 @@ function TeacherCard({ teacher }: { teacher: TeacherProfile }) {
           isHead ? "bg-brand-peach" : "bg-surface-white"
         }`}
       >
-        <h3 className="mb-4 text-lg font-extrabold leading-tight tracking-tight text-ink-navy sm:text-xl">
-          <span>{teacher.name}</span>
-          <span className="sr-only">, </span>
-          <span
-            className={`mt-1 block font-mono text-xs font-semibold tracking-normal ${
-              isHead ? "text-ink-navy/75" : "text-text-muted"
-            }`}
-          >
-            {teacher.degree}
-          </span>
+        <h3 className="mb-4 text-base font-extrabold leading-snug tracking-tight text-ink-navy sm:text-[17px]">
+          {teacher.name}, {teacher.degree}
         </h3>
 
         <div
@@ -180,7 +172,7 @@ export default function TeachersSection() {
     <section
       id="guru"
       aria-labelledby="guru-sija-heading"
-      className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
+      className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
     >
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">

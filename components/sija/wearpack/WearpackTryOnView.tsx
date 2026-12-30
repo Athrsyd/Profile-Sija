@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import * as THREE from "three";
 import {
+  ArrowLeft,
   Box,
   Camera,
   Check,
@@ -17,7 +19,6 @@ import {
   RotateCw,
   Scan,
   SwitchCamera,
-  X,
 } from "lucide-react";
 import { createSijaWearpackRig, type WearpackRig } from "./wearpackModel";
 
@@ -56,11 +57,6 @@ interface PoseLandmarkerInstance {
     worldLandmarks?: PoseLandmark[][];
   };
   close: () => void;
-}
-
-export interface WearpackTryOnModalProps {
-  isOpen: boolean;
-  onClose: () => void;
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -106,10 +102,7 @@ function mapVideoToStage(
   return { x: sx, y: sy };
 }
 
-export default function WearpackTryOnModal({
-  isOpen,
-  onClose,
-}: WearpackTryOnModalProps) {
+export default function WearpackTryOnView() {
   const [mode, setMode] = useState<ViewMode>("ar");
   const [arStatus, setArStatus] = useState<ArStatus>("loading-camera");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -196,28 +189,8 @@ export default function WearpackTryOnModal({
     }
   }, []);
 
-  // Lock body scroll & close on Escape while modal is open
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, onClose]);
-
   // Main Three.js HD Scene + MediaPipe PoseLandmarker lifecycle
   useEffect(() => {
-    if (!isOpen) return;
-
     const stage = stageRef.current;
     const canvas = webglCanvasRef.current;
     const videoNode = videoRef.current;
@@ -679,7 +652,7 @@ export default function WearpackTryOnModal({
       rig.dispose();
       renderer.dispose();
     };
-  }, [facingMode, isOpen, mode, retryToken, updateArStatus]);
+  }, [facingMode, mode, retryToken, updateArStatus]);
 
   const switchMode = (next: ViewMode) => {
     setMode(next);
@@ -798,8 +771,6 @@ export default function WearpackTryOnModal({
     window.setTimeout(() => setCaptureNotice(false), 2200);
   };
 
-  if (!isOpen) return null;
-
   const statusText: Record<ArStatus, string> = {
     idle: "Mode 3D 360°",
     "loading-camera": "Menghubungkan kamera HD...",
@@ -810,29 +781,28 @@ export default function WearpackTryOnModal({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="wearpack-tryon-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink-navy/80 p-3 sm:p-5"
-      onClick={onClose}
-    >
-      <div
-        className="brutal-border brutal-shadow-lg flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl bg-surface-white"
-        onClick={(event) => event.stopPropagation()}
-      >
-        {/* Modal Header */}
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-5 sm:px-6 sm:py-8">
+      <div className="brutal-border brutal-shadow-lg flex min-h-[78dvh] w-full flex-1 flex-col overflow-hidden rounded-3xl bg-surface-white">
+        {/* Page Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink-navy bg-surface-ice px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <span className="brutal-border-thin rounded-full bg-brand-orange px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-surface-white">
-              3D AR
-            </span>
-            <h3
-              id="wearpack-tryon-title"
-              className="text-base font-black tracking-tight text-ink-navy sm:text-lg"
+          <div className="flex items-center gap-3">
+            <Link
+              href="/program/jurusan/sija#identitas"
+              aria-label="Kembali ke halaman Profil SIJA"
+              className="brutal-border-thin brutal-shadow-xs brutal-interactive brutal-focus inline-flex items-center gap-1.5 rounded-xl bg-surface-white px-3 py-1.5 text-xs font-extrabold text-ink-navy"
             >
-              Coba Wearpack <span className="text-brand-orange">SIJA</span>
-            </h3>
+              <ArrowLeft className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
+              <span>Kembali</span>
+            </Link>
+
+            <div className="flex items-center gap-2">
+              <span className="brutal-border-thin rounded-full bg-brand-orange px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-surface-white">
+                3D AR
+              </span>
+              <h1 className="text-base font-black tracking-tight text-ink-navy sm:text-lg">
+                Coba Wearpack <span className="text-brand-orange">SIJA</span>
+              </h1>
+            </div>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
@@ -871,15 +841,6 @@ export default function WearpackTryOnModal({
                 <span>Lihat 3D 360°</span>
               </button>
             </div>
-
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Tutup jendela coba wearpack"
-              className="brutal-border-thin brutal-shadow-xs brutal-interactive brutal-focus flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-surface-white text-ink-navy"
-            >
-              <X className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
-            </button>
           </div>
         </div>
 
@@ -1204,6 +1165,6 @@ export default function WearpackTryOnModal({
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

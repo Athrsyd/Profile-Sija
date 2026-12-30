@@ -1,18 +1,8 @@
-"use client";
-
-import { useState } from "react";
-import dynamic from "next/dynamic";
 import Image from "next/image";
+import Link from "next/link";
 import { Camera } from "lucide-react";
 
-const WearpackTryOnModal = dynamic(
-  () => import("./wearpack/WearpackTryOnModal"),
-  { ssr: false },
-);
-
 export default function IdentitySection() {
-  const [isTryOnOpen, setIsTryOnOpen] = useState(false);
-
   return (
     <section
       id="identitas"
@@ -43,25 +33,17 @@ export default function IdentitySection() {
           />
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsTryOnOpen(true)}
-          className="brutal-border brutal-shadow-md brutal-interactive brutal-focus mt-7 inline-flex cursor-pointer items-center gap-2.5 rounded-2xl bg-cta-blue px-7 py-3.5 text-sm font-extrabold text-surface-white sm:mt-8 sm:px-8 sm:py-4 sm:text-base"
+        <Link
+          href="/program/jurusan/sija/wearpack"
+          className="brutal-border brutal-shadow-md brutal-interactive brutal-focus mt-7 inline-flex items-center gap-2.5 rounded-2xl bg-cta-blue px-7 py-3.5 text-sm font-extrabold text-surface-white sm:mt-8 sm:px-8 sm:py-4 sm:text-base"
         >
           <Camera className="h-5 w-5 shrink-0" aria-hidden="true" />
           <span>Coba Wearpack</span>
           <span className="rounded-md bg-ink-navy px-2 py-0.5 font-mono text-[11px] font-bold tracking-wider text-surface-white">
             3D AR
           </span>
-        </button>
+        </Link>
       </div>
-
-      {isTryOnOpen && (
-        <WearpackTryOnModal
-          isOpen={isTryOnOpen}
-          onClose={() => setIsTryOnOpen(false)}
-        />
-      )}
     </section>
   );
 }
