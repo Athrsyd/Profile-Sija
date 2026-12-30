@@ -1,0 +1,15 @@
+[package]
+name = "wearpack_core"
+version = "0.1.0"
+edition = "2021"
+description = "Procedural 3D Wearpack geometry generator and real-time cloth physics solver in Rust WASM"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
