@@ -151,8 +151,9 @@
 /* Mitra Industri marquee */
 .mitra-marquee-viewport {
   overflow: hidden;
+  padding-block: 0.75rem;
   border-block: 1px solid var(--ink-navy);
-  background: var(--surface-white);
+  background: #f3f6ff;
 }
 
 .mitra-marquee-track {
@@ -161,8 +162,12 @@
   animation: mitra-scroll-logos 40s linear infinite;
 }
 
-.mitra-marquee-track + .mitra-marquee-track {
+.mitra-marquee-track:nth-child(even) {
   animation-direction: reverse;
+}
+
+.mitra-marquee-track:is(:hover, :focus-within) {
+  animation-play-state: paused;
 }
 
 .mitra-marquee-row {
@@ -171,24 +176,66 @@
   align-items: center;
   justify-content: space-around;
   min-width: 100vw;
-  gap: clamp(2rem, 5vw, 5rem);
-  padding: 1.5rem clamp(1rem, 2.5vw, 2.5rem);
+  --space: clamp(0.75rem, 1.1vw, 1rem);
+  gap: var(--space);
+  padding: calc(var(--space) / 2);
 }
 
-.mitra-marquee-logo {
-  position: relative;
+.mitra-tile {
   display: grid;
-  width: 7rem;
-  height: 3.5rem;
-  flex: none;
-  place-items: center;
+  grid-template-rows: 3rem 2rem;
+  justify-items: center;
+  align-content: center;
+  gap: 0.5rem;
+  width: clamp(10rem, 15vw, 12rem);
+  height: 7.25rem;
+  padding-inline: 0.625rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid #cbd6ec;
+  background: white;
+  transition: border-color 150ms, box-shadow 150ms;
 }
 
-@media (min-width: 640px) {
-  .mitra-marquee-logo {
-    width: 10rem;
-    height: 4.5rem;
-  }
+.mitra-tile:hover,
+a:focus-visible .mitra-tile {
+  border-color: var(--ink-navy);
+  box-shadow: 3px 3px 0 var(--ink-navy);
+}
+
+.mitra-mark {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  max-width: 8.25rem;
+}
+
+.mitra-mark img {
+  width: 100%;
+  height: 3rem;
+}
+
+.mitra-caption {
+  align-self: center;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1rem;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.mitra-initials {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding-inline: 0.4rem;
+  border-radius: 0.75rem;
+  background: var(--surface-ice);
+  font-weight: 900;
 }
 
 .mitra-marquee-control {

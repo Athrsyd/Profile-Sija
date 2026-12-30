@@ -1,10 +1,10 @@
-import Image from "next/image";
-import { partners } from "@/data/sija";
+import Link from "next/link";
+import partners from "@/data/partners.json";
+import PartnerLogo from "./PartnerLogo";
 
-const PartnersSection = () => {
-  const midpoint = Math.ceil(partners.length / 2);
-  const rows = [partners.slice(0, midpoint), partners.slice(midpoint)];
+const rows = [0, 1, 2].map(index => partners.filter((_, i) => i % 3 === index));
 
+export default function PartnersSection() {
   return (
     <section
       id="mitra"
@@ -18,11 +18,7 @@ const PartnersSection = () => {
         >
           Mitra <span className="rounded-lg bg-brand-orange px-2">Industri</span>
         </h2>
-        {partners.length === 0 && (
-          <p className="brutal-border brutal-shadow-md mt-8 rounded-2xl bg-surface-white p-5 text-text-body">
-            Informasi mitra industri SIJA belum dipublikasikan.
-          </p>
-        )}
+        <p className="mt-4 text-text-muted">Pilih perusahaan untuk melihat profil dan posisi PKL.</p>
       </div>
 
       {partners.length > 0 && (
@@ -35,24 +31,15 @@ const PartnersSection = () => {
                   <ul
                     key={String(duplicate)}
                     aria-hidden={duplicate || undefined}
-                    inert={duplicate || undefined}
                     className={duplicate ? "mitra-marquee-row mitra-marquee-duplicate" : "mitra-marquee-row"}
                   >
-                    {row.map(({ id, name, logo }) => (
-                      <li key={id} className="mitra-marquee-logo">
-                        {logo ? (
-                          <Image
-                            src={logo.src}
-                            alt={duplicate ? "" : logo.alt || name}
-                            fill
-                            sizes="(min-width: 640px) 160px, 112px"
-                            className="object-contain"
-                          />
-                        ) : (
-                          <span className="text-center text-sm font-semibold text-ink-navy">
-                            {name}
-                          </span>
-                        )}
+                    {row.map(partner => (
+                      <li key={partner.id}>
+                        <Link href={`/program/jurusan/sija/mitra/${partner.id}`} prefetch={false}
+                          tabIndex={duplicate ? -1 : 0} aria-label={partner.name}
+                          className="block rounded-2xl text-ink-navy brutal-focus">
+                          <PartnerLogo {...partner} compact />
+                        </Link>
                       </li>
                     ))}
                   </ul>
@@ -63,10 +50,21 @@ const PartnersSection = () => {
           <label htmlFor="mitra-pause" className="mitra-marquee-control">
             Jeda animasi logo
           </label>
+          <details className="mx-auto mt-5 max-w-7xl px-6 sm:px-10 lg:px-14">
+            <summary className="w-fit cursor-pointer font-bold underline underline-offset-4">Lihat semua mitra ({partners.length})</summary>
+            <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {partners.map(({id, name}) => (
+                <li key={id}>
+                  <Link href={`/program/jurusan/sija/mitra/${id}`} prefetch={false}
+                    className="block rounded-xl border-2 border-ink-navy bg-white p-3 font-bold hover:bg-brand-peach">
+                    {name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </details>
         </div>
       )}
     </section>
   );
-};
-
-export default PartnersSection;
+}

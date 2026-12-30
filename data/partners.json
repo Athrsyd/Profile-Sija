@@ -1,0 +1,644 @@
+[
+  {
+    "id": "pt-sollu-filantropi-teknologi",
+    "name": "PT Sollu Filantropi Teknologi",
+    "logo": "/mitra/1.png",
+    "industry": "Teknologi Informasi & Pengembangan Perangkat Lunak",
+    "website": "https://solu.co.id",
+    "description": "PT Sollu Filantropi Teknologi (SOLU) adalah perusahaan teknologi informasi yang berbasis di Indonesia dan berfokus pada pengembangan perangkat lunak serta solusi digital bagi berbagai sektor bisnis. Perusahaan ini menyediakan layanan pengembangan sistem seperti Enterprise Resource Planning (ERP) serta berbagai solusi teknologi yang dirancang untuk meningkatkan efisiensi operasional klien. Tahun pendirian perusahaan tidak dipublikasikan secara terbuka pada sumber resmi.",
+    "count": 2,
+    "roles": [
+      "Admin",
+      "Design"
+    ],
+    "icon": true
+  },
+  {
+    "id": "pt-indonesia-untuk-dunia-happy5",
+    "name": "PT Indonesia Untuk Dunia (Happy5)",
+    "logo": "/mitra/2.png",
+    "industry": "Teknologi SDM (HR Tech / SaaS)",
+    "website": "https://www.happy5.co",
+    "description": "PT Indonesia Untuk Dunia, yang dikenal melalui platform Happy5, merupakan perusahaan teknologi asal Indonesia yang berdiri sejak tahun 2013 dan bergerak di bidang perangkat lunak manajemen kinerja karyawan (HR Tech). Perusahaan ini telah tersertifikasi ISO/IEC 27001:2022 dan menawarkan platform berbasis cloud untuk pengelolaan OKR, proyek, budaya kerja, serta evaluasi kinerja karyawan secara terpadu.",
+    "count": 2,
+    "roles": [
+      "Backend Developer",
+      "Frontend Developer"
+    ],
+    "icon": true
+  },
+  {
+    "id": "pt-nusantara-compnet-integrator",
+    "name": "PT Nusantara Compnet Integrator",
+    "logo": "/mitra/PT Compnet Nusantara Integrator.png",
+    "industry": "Integrator Sistem & Infrastruktur TI",
+    "website": "https://www.compnet.co.id",
+    "description": "PT Nusantara Compnet Integrator (Compnet) adalah perusahaan teknologi informasi asal Indonesia yang didirikan pada tahun 1997 dan berkantor pusat di Jakarta Barat. Perusahaan ini bergerak sebagai penyedia solusi ICT terpadu (Total ICT Solution) yang mencakup infrastruktur jaringan, layanan terkelola (managed services), implementasi sistem, serta pemeliharaan infrastruktur TI korporasi.",
+    "count": 9,
+    "roles": [
+      "Admin Project",
+      "Co-Project Manager",
+      "Implementasi",
+      "Maintenance"
+    ]
+  },
+  {
+    "id": "pt-toyota-tsusho-systems-indonesia",
+    "name": "PT Toyota Tsusho Systems Indonesia",
+    "logo": "/mitra/PT Toyota Tsusho.jpg",
+    "industry": "Konsultasi TI & Integrasi Sistem",
+    "website": "https://www.ttsystems.com/idn",
+    "description": "PT Toyota Tsusho Systems Indonesia adalah perusahaan teknologi informasi dan komunikasi (ICT) global yang beroperasi di Indonesia sebagai bagian dari Toyota Tsusho Group. Perusahaan ini menyediakan layanan konsultasi TI, integrasi jaringan dan sistem, keamanan siber, serta layanan helpdesk dan dukungan infrastruktur TI bagi perusahaan manufaktur maupun korporasi. Tahun pendirian entitas Indonesia tidak dipublikasikan secara rinci pada ringkasan publik.",
+    "count": 2,
+    "roles": [
+      "IT Support"
+    ],
+    "logoScale": 1.25
+  },
+  {
+    "id": "pt-handhindra-jeka-jk-record",
+    "name": "PT Handhindra Jeka (JK Record)",
+    "logo": "/mitra/5.png",
+    "industry": "Industri Musik & Produksi Rekaman",
+    "website": "",
+    "description": "PT Handhindra Jeka, yang dikenal luas dengan label musik JK Record, adalah perusahaan rekaman musik asal Indonesia yang telah berkiprah sejak era 1980-an dengan mendistribusikan berbagai karya musik pop Indonesia. Perusahaan ini berfokus pada produksi rekaman audio, penerbitan musik, serta pengelolaan konten digital dan media sosial untuk katalog musiknya. Tahun pendirian resmi badan hukum dan situs web korporat tidak dipublikasikan secara terbuka.",
+    "count": 4,
+    "roles": [
+      "Digital",
+      "Produksi",
+      "Sosial Media"
+    ],
+    "icon": true
+  },
+  {
+    "id": "pt-keyfields-indonesia",
+    "name": "PT Keyfields Indonesia",
+    "logo": "",
+    "industry": "Perangkat Lunak Logistik & ERP",
+    "website": "https://keyfields.com",
+    "description": "PT Keyfields Indonesia merupakan kantor operasional di Jakarta dari KEYfields Pte Ltd (berdiri sejak 2003 di Singapura), dengan operasional di Indonesia yang dimulai sekitar tahun 2018. Perusahaan ini bergerak di bidang pengembangan perangkat lunak manajemen logistik, rantai pasok (supply chain), serta integrasi sistem akuntansi dan operasional bisnis di Indonesia.",
+    "count": 2,
+    "roles": [
+      "Programmer"
+    ]
+  },
+  {
+    "id": "pt-braja-mukti-cakra-bmc",
+    "name": "PT Braja Mukti Cakra (BMC)",
+    "logo": "/mitra/PT Braja Mukti Cakra.png",
+    "industry": "Manufaktur Komponen Otomotif",
+    "website": "",
+    "description": "PT Braja Mukti Cakra (BMC) adalah perusahaan manufaktur komponen otomotif asal Indonesia yang didirikan pada tahun 1986 dan merupakan bagian dari ekosistem industri grup VKTR (PT VKTR Teknologi Mobilitas Tbk). Perusahaan ini memproduksi komponen presisi otomotif untuk produsen peralatan asli (OEM) kendaraan niaga dan penumpang serta menerapkan praktik lean manufacturing dan standar mutu internasional.",
+    "count": 1,
+    "roles": [
+      "IT Support"
+    ]
+  },
+  {
+    "id": "pt-tegar-solusi-indonesia",
+    "name": "PT Tegar Solusi Indonesia",
+    "logo": "/mitra/PT. Tegar Solusi Indonesia.png",
+    "industry": "Sistem Integrator & Layanan TI",
+    "website": "",
+    "description": "PT Tegar Solusi Indonesia adalah perusahaan terbatas yang didirikan pada 15 Oktober 2021 dan berbasis di Jakarta Barat, Indonesia. Perusahaan ini bergerak di bidang layanan teknologi informasi dan sistem integrator, dengan fokus pada penyediaan solusi infrastruktur jaringan serta dukungan teknologi bagi kebutuhan bisnis.",
+    "count": 4,
+    "roles": [
+      "Network Engineer",
+      "Sales Admin"
+    ],
+    "logoScale": 2.4
+  },
+  {
+    "id": "pt-alpha-graha-computindo",
+    "name": "PT Alpha Graha Computindo",
+    "logo": "/mitra/9.png",
+    "industry": "Perdagangan & Layanan Infrastruktur TI",
+    "website": "https://alphagraha.co.id",
+    "description": "PT Alpha Graha Computindo (AGC) adalah perusahaan teknologi informasi asal Indonesia yang didirikan pada September 1988 dan berkantor di Jakarta. Perusahaan ini berfokus pada pemasaran, pengadaan, perawatan, serta layanan dukungan teknis produk dan solusi infrastruktur teknologi informasi bagi sektor korporasi maupun instansi pemerintah.",
+    "count": 2,
+    "roles": [
+      "IT Support"
+    ],
+    "icon": true,
+    "logoScale": 1.2
+  },
+  {
+    "id": "pt-golden-solution-indonesia",
+    "name": "PT Golden Solution Indonesia",
+    "logo": "/mitra/PT. Golden Solusi Indonesia.png",
+    "industry": "Sistem Keamanan & Solusi Mekanikal-Elektrikal",
+    "website": "https://gsindonesia.com",
+    "description": "PT Golden Solution Indonesia adalah perusahaan kontraktor dan penyedia solusi keamanan terintegrasi yang berbasis di Jakarta Pusat dan telah tersertifikasi ISO 9001:2015. Perusahaan ini menyediakan layanan sistem keamanan seperti kamera CCTV, kontrol akses, alarm kebakaran, sistem biometrik, serta solusi mekanikal, elektrikal, dan elektronik. Tahun pendirian perusahaan tidak dipublikasikan secara terbuka pada sumber resmi.",
+    "count": 2,
+    "roles": [
+      "Admin HR",
+      "Engineer"
+    ]
+  },
+  {
+    "id": "pt-optimus-teknologi-pro",
+    "name": "PT Optimus Teknologi Pro",
+    "logo": "/mitra/PT. Optimus Teknologi Pro.png",
+    "industry": "Pusat Data, Cloud & Pengembangan Aplikasi",
+    "website": "https://optimuspro.co.id",
+    "description": "PT Optimus Teknologi Pro adalah perusahaan penyedia solusi digital dan infrastruktur teknologi informasi yang beroperasi di Indonesia. Perusahaan ini menawarkan layanan pengembangan aplikasi web dan seluler, penyediaan server terdedikasi (dedicated server), kolokasi pusat data (Data Center Tier 3), jaringan aman, serta layanan Google Workspace dan hosting. Tahun pendirian perusahaan tidak dipublikasikan secara terbuka pada sumber resmi.",
+    "count": 2,
+    "roles": [
+      "Programmer",
+      "Technical Writer"
+    ],
+    "logoScale": 1.6
+  },
+  {
+    "id": "pt-sadikun-niagamas-raya",
+    "name": "PT Sadikun Niagamas Raya",
+    "logo": "/mitra/PT Sadikun.jpg",
+    "industry": "Distribusi Energi, BBM & Pelumas",
+    "website": "",
+    "description": "PT Sadikun Niagamas Raya adalah perusahaan asal Indonesia yang didirikan pada 13 Maret 1968 dan berkantor di Jakarta Barat. Perusahaan ini bergerak di bidang distribusi bahan bakar minyak (BBM), pelumas industri dan otomotif, gas petroleum cair (LPG), serta penyediaan perlengkapan SPBU dan energi untuk berbagai sektor industri.",
+    "count": 1,
+    "roles": [
+      "IT Support"
+    ]
+  },
+  {
+    "id": "pt-ide-solusi-integrasi",
+    "name": "PT Ide Solusi Integrasi",
+    "logo": "/mitra/PT. Ide Solusi Integrasi.png",
+    "industry": "Layanan Infrastruktur & Pemrograman TI",
+    "website": "https://idesolusi.co.id",
+    "description": "PT Ide Solusi Integrasi adalah perusahaan terbatas di bidang layanan teknologi informasi asal Indonesia yang didirikan pada tahun 2020 dan berkantor di Jakarta. Perusahaan ini bergerak pada layanan komputer dan pemrograman perangkat lunak kustom, termasuk penyediaan solusi infrastruktur TI yang dapat diskalakan serta dukungan teknis sesuai kebutuhan bisnis klien.",
+    "count": 4,
+    "roles": [
+      "IT Infrastructure Intern",
+      "IT Support",
+      "support"
+    ]
+  },
+  {
+    "id": "pt-vizta-international-indonesia-inul-vizta",
+    "name": "PT Vizta International Indonesia (Inul Vizta)",
+    "logo": "/mitra/PT Inul Vizta Internasional.png",
+    "industry": "Hiburan Keluarga (Family KTV) & Sistem Multimedia",
+    "website": "https://www.vizta.co.id",
+    "description": "PT Vizta International Indonesia adalah perusahaan pengelola jaringan waralaba karaoke keluarga Inul Vizta asal Indonesia yang berdiri sejak tahun 2005 dan berkantor pusat di Jakarta Utara. Perusahaan ini mengoperasikan lebih dari seratus gerai hiburan keluarga di berbagai kota dengan mengintegrasikan sistem audio, interior, serta perangkat lunak multimedia terkomputerisasi untuk pengalaman hiburan pelanggan.",
+    "count": 1,
+    "roles": [
+      "Implementor - Content Digital"
+    ]
+  },
+  {
+    "id": "pt-aquilla-data-indonesia",
+    "name": "PT Aquilla Data Indonesia",
+    "logo": "/mitra/15.png",
+    "industry": "Distribusi Teknologi Audio-Visual & Kolaborasi",
+    "website": "",
+    "description": "PT Aquilla Data Indonesia adalah perusahaan distributor teknologi asal Indonesia yang berfokus pada penyediaan perangkat komunikasi dan kolaborasi ruang rapat modern. Perusahaan ini mendistribusikan berbagai solusi perangkat keras audio-visual profesional serta perangkat konferensi video untuk mendukung kebutuhan infrastruktur ruang kerja korporasi di Indonesia. Tahun pendirian serta situs web resmi perusahaan tidak dipublikasikan secara terbuka.",
+    "count": 1,
+    "roles": [
+      "Field Engineer"
+    ],
+    "icon": true
+  },
+  {
+    "id": "pt-kasih-karunia-kekal",
+    "name": "PT Kasih Karunia Kekal",
+    "logo": "/mitra/16.png",
+    "industry": "Distribusi Peralatan Medis & Laboratorium",
+    "website": "https://www.kasihkaruniakekalpt.com/",
+    "description": "PT Kasih Karunia Kekal adalah perusahaan penyalur alat kesehatan asal Indonesia yang berdiri sejak tahun 1999 dan berkantor pusat di Bandung, Jawa Barat. Perusahaan ini bergerak di bidang perdagangan besar dan distribusi peralatan medis, farmasi, serta perlengkapan laboratorium untuk rumah sakit, puskesmas, klinik, dan institusi kesehatan di berbagai kota di Indonesia.",
+    "count": 4,
+    "roles": [
+      "Admin"
+    ]
+  },
+  {
+    "id": "pt-prima-duta-nusantara",
+    "name": "PT Prima Duta Nusantara",
+    "logo": "/mitra/17.png",
+    "industry": "Sarana & Alat Peraga Pendidikan",
+    "website": "https://www.dutanusantara.co.id",
+    "description": "PT Prima Duta Nusantara (Duta Nusantara) adalah perusahaan asal Indonesia yang berlokasi di wilayah Tangerang Selatan dan Depok, bergerak di bidang penyediaan sarana peningkatan mutu pendidikan. Perusahaan ini memproduksi dan menyalurkan berbagai alat peraga pendidikan serta perlengkapan praktik kejuruan (SMK) untuk berbagai jenjang pendidikan di Indonesia. Tahun pendirian perusahaan tidak dipublikasikan secara terbuka pada sumber resmi.",
+    "count": 1,
+    "roles": [
+      "Teknisi"
+    ],
+    "icon": true
+  },
+  {
+    "id": "pt-jala-lintas-media",
+    "name": "PT Jala Lintas Media",
+    "logo": "/mitra/18.png",
+    "industry": "Telekomunikasi & Layanan Internet (ISP / ICT)",
+    "website": "https://jlm.net.id",
+    "description": "PT Jala Lintas Media (JLM) adalah perusahaan penyedia layanan internet dan solusi teknologi informasi dan komunikasi (ICT) asal Indonesia yang berdiri sejak tahun 2009 dan berkantor di Bogor. Perusahaan ini menyediakan layanan konektivitas jaringan korporasi, solusi ICT terpadu, serta layanan broadband internet ritel melalui merek Bnetfit untuk mendukung kebutuhan digital masyarakat dan bisnis.",
+    "count": 5,
+    "roles": [
+      "Admin",
+      "Programmer"
+    ],
+    "icon": true
+  },
+  {
+    "id": "pt-sistegra-emran-sentosa",
+    "name": "PT Sistegra Emran Sentosa",
+    "logo": "/mitra/19.png",
+    "industry": "Solusi Jaringan & Teknologi Informasi",
+    "website": "https://www.sistegra.id",
+    "description": "PT Sistegra Emran Sentosa (Sistegra) adalah perusahaan terbatas asal Indonesia yang berkantor di Jakarta Timur dan bergerak di bidang solusi jaringan serta teknologi informasi. Perusahaan ini menyediakan layanan konsultasi, implementasi jaringan, serta solusi digital terpadu untuk membantu transformasi dan efisiensi operasional bisnis klien. Tahun pendirian perusahaan tidak dipublikasikan secara terbuka pada sumber resmi.",
+    "count": 2,
+    "roles": [
+      "Programmer"
+    ],
+    "icon": true
+  },
+  {
+    "id": "pt-infitech-solusi-indonesia",
+    "name": "PT Infitech Solusi Indonesia",
+    "logo": "/mitra/20.png",
+    "industry": "Telekomunikasi & Jasa Teknologi Informasi",
+    "website": "https://www.infitech.id",
+    "description": "PT Infitech Solusi Indonesia adalah perusahaan penyedia jasa telekomunikasi dan teknologi informasi asal Indonesia yang berdiri pada akhir tahun 2016 dan berkantor pusat di Jakarta Selatan. Perusahaan ini menangani berbagai proyek infrastruktur telekomunikasi dan layanan sistem informasi yang tersebar di sejumlah wilayah di Indonesia.",
+    "count": 2,
+    "roles": [
+      "Admin Project",
+      "Technical Writer"
+    ],
+    "icon": true,
+    "logoScale": 1.25
+  },
+  {
+    "id": "pt-indo-tactical-gear",
+    "name": "PT Indo Tactical Gear",
+    "logo": "/mitra/21.png",
+    "industry": "Perlengkapan Taktis & Perdagangan Digital",
+    "website": "https://indotacticalgear.id",
+    "description": "PT Indo Tactical Gear adalah perusahaan asal Indonesia yang berdiri sejak tahun 2013 dan bergerak di bidang penyediaan perlengkapan taktis serta aksesori luar ruang. Perusahaan ini menyediakan katalog produk perlengkapan taktis untuk kebutuhan institusi maupun konsumen ritel melalui saluran penjualan digital dan platform e-commerce.",
+    "count": 0,
+    "roles": []
+  },
+  {
+    "id": "pt-muara-teweh-spring-mts",
+    "name": "PT Muara Teweh Spring (MTS)",
+    "logo": "/mitra/PT. muarateweh spring.jpg",
+    "industry": "Manufaktur Komponen Pegas & Otomotif",
+    "website": "",
+    "description": "PT Muara Teweh Spring (MTS) adalah perusahaan manufaktur asal Indonesia yang berlokasi di Kawasan Industri Pulogadung, Jakarta Timur. Perusahaan ini bergerak di bidang produksi komponen pegas (spring) industri dan otomotif guna memenuhi kebutuhan suku cadang sektor manufaktur. Tahun pendirian serta situs web resmi perusahaan tidak dipublikasikan secara terbuka pada sumber publik.",
+    "count": 1,
+    "roles": [
+      "IT Support"
+    ],
+    "logoScale": 1.5
+  },
+  {
+    "id": "pt-astra-otoparts-tbk-aop",
+    "name": "PT Astra Otoparts Tbk (AOP)",
+    "logo": "/mitra/23.png",
+    "industry": "Manufaktur & Distribusi Suku Cadang Otomotif",
+    "website": "https://www.astra-otoparts.com",
+    "description": "PT Astra Otoparts Tbk adalah perusahaan komponen otomotif terkemuka di Indonesia yang merupakan anak usaha PT Astra International Tbk, memulai sejarahnya pada tahun 1976 sebagai PT Alfa Delta Motor sebelum berganti nama pada tahun 1997. Perusahaan ini memproduksi dan mendistribusikan berbagai suku cadang otomotif berstandar internasional untuk pasar pabrikan (OEM) maupun pasar suku cadang pengganti (aftermarket) di dalam dan luar negeri.",
+    "count": 3,
+    "roles": [
+      "Admin",
+      "Design",
+      "Programmer"
+    ]
+  },
+  {
+    "id": "pt-multipolar-technology-tbk",
+    "name": "PT Multipolar Technology Tbk",
+    "logo": "/mitra/24.png",
+    "industry": "Konsultasi TI, Integrasi Sistem & Layanan Cloud",
+    "website": "https://www.multipolar.com",
+    "description": "PT Multipolar Technology Tbk (MLPT) adalah perusahaan teknologi informasi asal Indonesia yang memulai sejarahnya sejak tahun 1975 dan merupakan anak usaha dari PT Multipolar Tbk. Perusahaan ini menyediakan layanan konsultasi TI, integrasi sistem, infrastruktur pusat data, komputasi awan, serta solusi modernisasi sistem perbankan dan korporasi berbasis teknologi mutakhir.",
+    "count": 2,
+    "roles": [
+      "Implementor - IT Support",
+      "Programmer - IT Support"
+    ],
+    "icon": true,
+    "logoScale": 2.5
+  },
+  {
+    "id": "pt-traktor-sinar-berkah-sentosa",
+    "name": "PT Traktor Sinar Berkah Sentosa",
+    "logo": "/mitra/25.png",
+    "industry": "Perdagangan & Layanan Alat Berat",
+    "website": "https://trasbos.com",
+    "description": "PT Traktor Sinar Berkah Sentosa (Trasbos) merupakan perusahaan asal Indonesia yang bergerak di bidang perdagangan dan layanan alat berat. Perusahaan ini menyediakan beragam unit alat berat seperti hydraulic excavator, mini excavator, bulldozer, serta forest machine beserta layanan tukar tambah untuk kebutuhan industri. Tahun pendirian perusahaan tidak dipublikasikan secara terbuka pada sumber resmi.",
+    "count": 1,
+    "roles": [
+      "Graphic Design - IT Helper"
+    ],
+    "icon": true
+  },
+  {
+    "id": "nashta-group",
+    "name": "Nashta Group",
+    "logo": "/mitra/26.png",
+    "industry": "Solusi TI, Integrasi Sistem & Outsourcing TI",
+    "website": "https://nashtagroup.co.id",
+    "description": "Nashta Group adalah grup perusahaan teknologi informasi dan integrator sistem asal Indonesia yang berkantor di Depok, Jawa Barat, serta menaungi entitas seperti PT NashTa Global Utama dan PT Indostorage Solusi Teknologi. Perusahaan ini menyediakan layanan pengembangan aplikasi bisnis, infrastruktur data, keamanan siber, serta alih daya tenaga ahli TI bagi sektor pemerintahan, kesehatan, keuangan, dan korporasi. Tahun pendirian perusahaan tidak dipublikasikan secara terbuka pada sumber resmi.",
+    "count": 3,
+    "roles": [
+      "Implementor - Service Desk",
+      "Service Desk",
+      "Technical Writer"
+    ],
+    "icon": true
+  },
+  {
+    "id": "pt-dian-tangguh-sejahtera",
+    "name": "PT Dian Tangguh Sejahtera",
+    "logo": "",
+    "industry": "Perdagangan & Jasa Umum (Perlu Verifikasi)",
+    "website": "",
+    "description": "PT Dian Tangguh Sejahtera menerima siswa SIJA untuk praktik kerja lapangan di bidang desain.",
+    "count": 1,
+    "roles": [
+      "Design"
+    ]
+  },
+  {
+    "id": "pt-metrocom-global-solusi",
+    "name": "PT Metrocom Global Solusi",
+    "logo": "/mitra/PT Metrocom.png",
+    "industry": "Integrator Sistem & Solusi TIK",
+    "website": "https://www.metrocom.co.id",
+    "description": "PT Metrocom Global Solusi adalah perusahaan integrator sistem dan penyedia solusi teknologi informasi serta komunikasi (TIK) enterprise asal Indonesia yang berdiri sejak tahun 1998 dan berbasis di Jakarta. Perusahaan ini menawarkan layanan implementasi infrastruktur TI, pengelolaan basis data, pengembangan perangkat lunak, serta dukungan operasional sistem bagi berbagai sektor bisnis.",
+    "count": 1,
+    "roles": [
+      "Programmer"
+    ],
+    "logoScale": 1.2
+  },
+  {
+    "id": "pt-dikstra-cipta-solusi",
+    "name": "PT Dikstra Cipta Solusi",
+    "logo": "/mitra/29.png",
+    "industry": "Infrastruktur TI, Jaringan & Layanan Digital",
+    "website": "https://dikstrasolusi.com",
+    "description": "PT Dikstra Cipta Solusi merupakan perusahaan penyedia layanan teknologi informasi asal Indonesia yang berkantor di Jakarta Selatan. Perusahaan ini berfokus pada penyediaan solusi infrastruktur TI hibrida, sistem jaringan, manajemen data, serta layanan digital terintegrasi yang disesuaikan dengan kebutuhan operasional klien korporasi. Tahun pendirian perusahaan tidak dipublikasikan secara terbuka pada sumber resmi.",
+    "count": 1,
+    "roles": [
+      "Technical Writer"
+    ],
+    "icon": true
+  },
+  {
+    "id": "pt-denso-indonesia",
+    "name": "PT Denso Indonesia",
+    "logo": "/mitra/30.png",
+    "industry": "Manufaktur Komponen Otomotif",
+    "website": "https://www.denso.com/id/id/",
+    "description": "PT Denso Indonesia adalah perusahaan manufaktur komponen otomotif asal Indonesia yang didirikan pada tahun 1975 di Sunter, Jakarta Utara, sebagai hasil kerja sama patungan antara DENSO Corporation Jepang dan PT Astra International. Perusahaan ini memproduksi beragam suku cadang otomotif seperti sistem pendingin udara (AC), radiator, busi, dan komponen kelistrikan kendaraan untuk pasar pabrikan (OEM) maupun purnajual.",
+    "count": 1,
+    "roles": [
+      "IT Support"
+    ],
+    "icon": true
+  },
+  {
+    "id": "cv-wahyudi",
+    "name": "CV Wahyudi",
+    "logo": "",
+    "industry": "Perdagangan & Jasa Umum (Perlu Verifikasi)",
+    "website": "",
+    "description": "CV Wahyudi merupakan salah satu tempat praktik kerja lapangan siswa SIJA.",
+    "count": 1,
+    "roles": []
+  },
+  {
+    "id": "pt-forsta-kalmedic-global",
+    "name": "PT Forsta Kalmedic Global",
+    "logo": "/mitra/32.png",
+    "industry": "Manufaktur Alat Kesehatan",
+    "website": "https://www.forsta.co.id",
+    "description": "PT Forsta Kalmedic Global (FORSTA) adalah perusahaan manufaktur alat kesehatan asal Indonesia yang didirikan pada 8 Mei 2019 di Jakarta sebagai anak usaha PT Enseval Medika Prima di bawah naungan Kalbe Group. Perusahaan ini berfokus pada produksi peralatan medis dalam negeri, termasuk fasilitas produksi dialyzer (alat cuci darah) pertama di Indonesia guna mendukung kemandirian industri kesehatan nasional.",
+    "count": 1,
+    "roles": [
+      "Admin"
+    ],
+    "icon": true
+  },
+  {
+    "id": "liburdulu",
+    "name": "LiburDulu",
+    "logo": "",
+    "industry": "Pariwisata & Media Perjalanan Digital",
+    "website": "https://liburdulu.com",
+    "description": "LiburDulu adalah platform dan media digital perjalanan asal Indonesia yang menyajikan informasi destinasi wisata, kuliner, serta rekomendasi liburan di berbagai daerah di Tanah Air. Platform ini membantu wisatawan menemukan referensi tempat wisata alam, budaya, dan aktivitas rekreasi melalui konten digital yang informatif. Tahun pendirian perusahaan tidak dipublikasikan secara terbuka pada sumber resmi.",
+    "count": 0,
+    "roles": []
+  },
+  {
+    "id": "pt-artha-telekomindo",
+    "name": "PT Artha Telekomindo",
+    "logo": "/mitra/34.png",
+    "industry": "Telekomunikasi & Layanan Terkelola TIK",
+    "website": "https://www.arthatel.co.id",
+    "description": "PT Artha Telekomindo (Artha Telekomindo) adalah perusahaan penyedia layanan telekomunikasi dan teknologi informasi asal Indonesia yang berdiri sejak tahun 1993 dan berkantor pusat di Jakarta. Perusahaan ini menawarkan solusi jaringan aman (secured network), layanan terkelola (managed services), pusat data, serta perlindungan data bagi sektor ritel, keuangan, dan korporasi di berbagai kota besar Indonesia.",
+    "count": 0,
+    "roles": [],
+    "icon": true,
+    "logoScale": 1.7
+  },
+  {
+    "id": "pt-real-data-indonesia",
+    "name": "PT Real Data Indonesia",
+    "logo": "/mitra/35.png",
+    "industry": "Solusi TI & Konsultasi Teknologi",
+    "website": "https://realdataid.com",
+    "description": "PT Real Data Indonesia (RDI) adalah perusahaan penyedia solusi teknologi informasi asal Indonesia yang didirikan pada tahun 2018. Perusahaan ini berfokus pada layanan strategi teknologi, implementasi sistem, serta solusi digital inovatif untuk membantu bisnis mengadopsi teknologi dan meningkatkan efisiensi operasional.",
+    "count": 0,
+    "roles": [],
+    "icon": true
+  },
+  {
+    "id": "pt-solusi-integrasi-teknomedia",
+    "name": "PT Solusi Integrasi Teknomedia",
+    "logo": "/mitra/36.png",
+    "industry": "Teknologi Pemasaran Terpadu & Manajemen Acara",
+    "website": "https://xion1.com/",
+    "description": "PT Solusi Integrasi Teknomedia adalah perusahaan teknologi yang berbasis di Jakarta, Indonesia, dan dikenal sebagai pengelola platform XION1. Perusahaan ini menyediakan solusi pemasaran terpadu (unified marketing solutions) serta sistem manajemen acara digital (event management) bagi kebutuhan korporasi. Tahun pendirian serta situs web korporat utama perusahaan tidak dipublikasikan secara terbuka.",
+    "count": 0,
+    "roles": []
+  },
+  {
+    "id": "pt-gateway-inter-nusa-gnusa",
+    "name": "PT Gateway Inter Nusa (GNusa)",
+    "logo": "/mitra/37.png",
+    "industry": "Pengembangan Aplikasi Web & Infrastruktur TI",
+    "website": "https://gnusa.id",
+    "description": "PT Gateway Inter Nusa (GNusa) adalah perusahaan pengembangan teknologi informasi asal Indonesia yang telah tersertifikasi standar keamanan informasi ISO 27001 dan manajemen mutu ISO 9001. Perusahaan ini menyediakan layanan pengembangan aplikasi web lintas platform, arsitektur framework backend/frontend, infrastruktur cloud, serta solusi jaringan berkecepatan tinggi bagi sektor swasta dan instansi pemerintah. Tahun pendirian perusahaan tidak dipublikasikan secara terbuka pada sumber resmi.",
+    "count": 0,
+    "roles": [],
+    "icon": true,
+    "logoScale": 1.7
+  },
+  {
+    "id": "pt-duta-raya-dinametro",
+    "name": "PT Duta Raya Dinametro",
+    "logo": "",
+    "industry": "Konstruksi & Kontraktor Umum",
+    "website": "",
+    "description": "PT Duta Raya Dinametro adalah perusahaan kontraktor nasional asal Indonesia yang beroperasi di wilayah Jabodetabek. Perusahaan ini bergerak di bidang jasa pelaksanaan konstruksi pembangunan proyek infrastruktur serta penyediaan dukungan alat berat. Tahun pendirian dan situs web resmi perusahaan tidak dipublikasikan secara terbuka pada sumber publik.",
+    "count": 0,
+    "roles": []
+  },
+  {
+    "id": "pt-pasifik-satelit-nusantara-psn",
+    "name": "PT Pasifik Satelit Nusantara (PSN)",
+    "logo": "/mitra/39.png",
+    "industry": "Telekomunikasi Satelit & Konektivitas",
+    "website": "https://www.psn.co.id",
+    "description": "PT Pasifik Satelit Nusantara (PSN) adalah perusahaan operator satelit swasta pertama di Indonesia yang didirikan pada tahun 1991. Perusahaan ini menyediakan layanan telekomunikasi berbasis satelit, internet pita lebar, serta solusi konektivitas jaringan untuk wilayah terpencil, maritim, pemerintahan, dan korporasi di Indonesia serta kawasan Asia Pasifik.",
+    "count": 0,
+    "roles": [],
+    "icon": true
+  },
+  {
+    "id": "pt-computrade-technology-international-cti",
+    "name": "PT Computrade Technology International (CTI)",
+    "logo": "/mitra/40.png",
+    "industry": "Distribusi TI & Solusi Infrastruktur Digital",
+    "website": "https://computradetech.com",
+    "description": "PT Computrade Technology International (CTI Group) adalah perusahaan distributor dan penyedia solusi teknologi informasi terkemuka asal Indonesia yang berdiri sejak tahun 2003. Perusahaan ini menyediakan layanan distribusi produk TI, integrasi sistem, komputasi awan (cloud), keamanan siber, serta konsultasi transformasi digital bagi korporasi dan institusi di Asia Tenggara.",
+    "count": 0,
+    "roles": [],
+    "icon": true,
+    "logoScale": 1.25
+  },
+  {
+    "id": "pt-kayreach-system",
+    "name": "PT Kayreach System",
+    "logo": "/mitra/41.png",
+    "industry": "Integrator Sistem AV, Komunikasi Terpadu & Jaringan",
+    "website": "https://www.kayreach.com",
+    "description": "PT Kayreach System adalah perusahaan integrator sistem teknologi informasi dan komunikasi yang berkantor di Jakarta Barat sebagai bagian dari grup Kayreach yang berdiri sejak tahun 2010 di kawasan Asia Tenggara. Perusahaan ini berfokus pada solusi audio-visual (AV), komunikasi terpadu (Unified Communications), infrastruktur pusat data, serta jaringan korporasi.",
+    "count": 0,
+    "roles": [],
+    "icon": true
+  },
+  {
+    "id": "new-armada-pt-mekar-armada-jaya",
+    "name": "New Armada (PT Mekar Armada Jaya)",
+    "logo": "/mitra/42.png",
+    "industry": "Manufaktur Karoseri & Komponen Otomotif",
+    "website": "https://newarmadagroup.com",
+    "description": "PT Mekar Armada Jaya, yang dikenal luas dengan merek dagang New Armada, adalah perusahaan manufaktur dan karoseri kendaraan asal Indonesia yang didirikan pada tahun 1974 di Magelang, Jawa Tengah. Perusahaan ini memproduksi bodi bus, kendaraan khusus, serta komponen stamping dan tooling otomotif sebagai bagian dari New Armada Group.",
+    "count": 0,
+    "roles": [],
+    "icon": true,
+    "logoScale": 2.2
+  },
+  {
+    "id": "pt-dwidaya-world-wide-dwidayatour",
+    "name": "PT Dwidaya World Wide (Dwidayatour)",
+    "logo": "/mitra/43.png",
+    "industry": "Biro Perjalanan Wisata (Travel Agent)",
+    "website": "https://www.dwidayatour.co.id",
+    "description": "PT Dwidaya World Wide, yang dikenal dengan merek Dwidayatour, adalah perusahaan biro perjalanan wisata terkemuka asal Indonesia yang berdiri sejak 19 Juli 1967. Perusahaan ini menyediakan layanan pemesanan tiket pesawat, akomodasi hotel, paket tur domestik maupun internasional, serta pengelolaan perjalanan bisnis bagi pelanggan individu dan korporasi.",
+    "count": 0,
+    "roles": [],
+    "icon": true
+  },
+  {
+    "id": "pt-sisindokom-lintasbuana",
+    "name": "PT Sisindokom Lintasbuana",
+    "logo": "/mitra/44.png",
+    "industry": "Integrator Sistem & Solusi TIK",
+    "website": "https://www.sisindokom.com",
+    "description": "PT Sisindokom Lintasbuana adalah perusahaan integrator sistem teknologi informasi dan komunikasi asal Indonesia yang berdiri sejak tahun 1990 dan merupakan bagian dari Astel Group. Perusahaan ini menyediakan layanan infrastruktur jaringan, pusat data, keamanan siber, serta solusi integrasi sistem TIK bagi sektor telekomunikasi dan korporasi.",
+    "count": 0,
+    "roles": [],
+    "icon": true,
+    "logoScale": 2.2
+  },
+  {
+    "id": "ipsos-ipsos-indonesia",
+    "name": "IPSOS (Ipsos Indonesia)",
+    "logo": "/mitra/45.png",
+    "industry": "Riset Pasar & Analisis Data",
+    "website": "https://www.ipsos.com/en-id",
+    "description": "Ipsos Indonesia merupakan bagian dari Ipsos, perusahaan riset pasar dan opini publik multinasional asal Prancis yang didirikan pada tahun 1975. Di Indonesia, Ipsos menyediakan layanan riset pemasaran, survei perilaku konsumen, analisis data pasar, serta konsultasi wawasan strategis bagi berbagai merek dan institusi.",
+    "count": 0,
+    "roles": [],
+    "icon": true
+  },
+  {
+    "id": "pt-hipernet-indodata-hypernet-technologies",
+    "name": "PT Hipernet Indodata (Hypernet Technologies)",
+    "logo": "",
+    "industry": "Managed Service Provider (MSP) & Layanan Internet",
+    "website": "https://www.hypernet.co.id",
+    "description": "PT Hipernet Indodata (Hypernet Technologies) adalah perusahaan penyedia layanan terkelola TI (Managed Service Provider) dan konektivitas internet asal Indonesia yang resmi berbadan hukum pada tahun 2007 di Jakarta serta merupakan bagian dari grup XL Axiata/XLSmart. Perusahaan ini menawarkan solusi jaringan terkelola, layanan cloud, keamanan siber, serta dukungan operasional TI bagi segmen bisnis.",
+    "count": 0,
+    "roles": []
+  },
+  {
+    "id": "pt-anggada-duta-wisesa-adw",
+    "name": "PT Anggada Duta Wisesa (ADW)",
+    "logo": "/mitra/47.png",
+    "industry": "Konsultasi Pengadaan & Perangkat Lunak e-Procurement",
+    "website": "https://adw.co.id",
+    "description": "PT Anggada Duta Wisesa (ADW Consulting) adalah perusahaan konsultan dan pengembang solusi teknologi pengadaan asal Indonesia yang berbasis di Jakarta Selatan. Perusahaan ini menyediakan layanan konsultasi rantai pasok dan pengadaan korporasi serta mengembangkan platform perangkat lunak pengadaan elektronik (e-Procurement) seperti iProc. Tahun pendirian perusahaan tidak dipublikasikan secara terbuka pada sumber resmi.",
+    "count": 0,
+    "roles": [],
+    "icon": true
+  },
+  {
+    "id": "pt-ivatama-teknologi",
+    "name": "PT Ivatama Teknologi",
+    "logo": "",
+    "industry": "Penyedia Solusi TI & Infrastruktur Enterprise",
+    "website": "",
+    "description": "PT Ivatama Teknologi (IVT) adalah perusahaan penyedia solusi teknologi informasi asal Indonesia yang didirikan pada tahun 2012 dan berbasis di Jakarta. Perusahaan ini berfokus pada layanan infrastruktur TI enterprise, pengembangan aplikasi modern, keamanan siber, solusi kecerdasan buatan (AI), serta layanan terkelola (managed services).",
+    "count": 0,
+    "roles": []
+  },
+  {
+    "id": "pt-sahabat-sehati-sedaya",
+    "name": "PT Sahabat Sehati Sedaya",
+    "logo": "/mitra/49.png",
+    "industry": "Teknologi kesehatan",
+    "website": "",
+    "description": "PT Sahabat Sehati Sedaya tercatat sebagai tempat PKL siswa SIJA di bidang administrasi proyek.",
+    "count": 1,
+    "roles": [
+      "Admin Project"
+    ],
+    "icon": true
+  },
+  {
+    "id": "melon-branding-agency",
+    "name": "Melon Branding Agency",
+    "logo": "/mitra/PT Melon Branding Agency.webp",
+    "industry": "Branding",
+    "website": "",
+    "description": "",
+    "count": 0,
+    "roles": []
+  },
+  {
+    "id": "monstera-tech",
+    "name": "Monstera Tech",
+    "logo": "/mitra/PT Monstera Tech.png",
+    "industry": "Teknologi",
+    "website": "",
+    "description": "",
+    "count": 0,
+    "roles": [],
+    "logoScale": 1.7
+  },
+  {
+    "id": "neo-integra",
+    "name": "Neo Integra",
+    "logo": "/mitra/PT. Neo Integra.webp",
+    "industry": "Teknologi",
+    "website": "",
+    "description": "",
+    "count": 0,
+    "roles": []
+  }
+]
